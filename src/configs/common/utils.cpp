@@ -50,8 +50,13 @@ namespace Configs
         if (!url.isValid()) return false;
         auto query = QUrlQuery(url.query(QUrl::ComponentFormattingOption::FullyDecoded));
 
+        // 修改说明：
+        // 删除了 || query.queryItemValue("security") == "reality"
+        // 这样 sing-box 就能接管 vless + reality 的流量了。
+        // 保留了 xhttp 的判断，因为 sing-box 确实不支持 xhttp，这种情况还是得给 xray。
+        // [src/configs/sub/GroupUpdater.cpp 调用了此函数]
         if (query.queryItemValue("type") == "xhttp"
-            || query.queryItemValue("security") == "reality"
+            // || query.queryItemValue("security") == "reality"
             || (query.queryItemValue("encryption") != "none" && query.queryItemValue("encryption") != "")
             || query.queryItemValue("extra") != "") return true;
         return false;
