@@ -1511,8 +1511,8 @@ Included: %2</source>
         <translation>خطوطی که با این عبارت باقاعده مطابقت دارند، پیش از رسیدن به لاگ حذف می‌شوند.</translation>
     </message>
     <message>
-        <source>Extra Core (Juicity / SSR)</source>
-        <translation>هسته اضافی (Juicity / SSR)</translation>
+        <source>Extra Core (SSR / Juicity)</source>
+        <translation>هسته اضافی (SSR / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>

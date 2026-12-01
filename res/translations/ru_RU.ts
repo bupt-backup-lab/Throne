@@ -1534,8 +1534,8 @@ Throne will restart to complete the restore.</source>
         <translation>Строки, совпадающие с этим регулярным выражением, отбрасываются до попадания в журнал.</translation>
     </message>
     <message>
-        <source>Extra Core (Juicity / SSR)</source>
-        <translation>Дополнительное ядро (Juicity / SSR)</translation>
+        <source>Extra Core (SSR / Juicity)</source>
+        <translation>Дополнительное ядро (SSR / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
