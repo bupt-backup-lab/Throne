@@ -1515,8 +1515,8 @@ Included: %2</source>
         <translation>مسیر هسته SSR</translation>
     </message>
     <message>
-        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
-        <translation>مسیر کلاینت خارجی SSR (مانند ssr-local) برای وارد کردن پیوندهای ssr://.</translation>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>مسیر فایل اجرایی mihomo (Clash.Meta) برای وارد کردن پیوندهای ssr://.</translation>
     </message>
     <message>
         <source>Local SOCKS Port</source>

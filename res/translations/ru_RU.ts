@@ -1554,8 +1554,8 @@ Throne will restart to complete the restore.</source>
         <translation>Путь к ядру SSR</translation>
     </message>
     <message>
-        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
-        <translation>Путь к внешнему клиенту SSR (например, ssr-local) для импорта ссылок ssr://.</translation>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>Путь к исполняемому файлу mihomo (Clash.Meta) для импорта ссылок ssr://.</translation>
     </message>
     <message>
         <source>Local SOCKS Port</source>

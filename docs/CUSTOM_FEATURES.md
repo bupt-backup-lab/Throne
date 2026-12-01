@@ -41,16 +41,16 @@
 * 本分支**没有**修改 `sing-box` 内核，而是将 `ssr://` 与 `juicity://` 链接在导入阶段自动解析为 Throne 原生的 **`Extra Core`（额外核心）** 节点：
   * 剪贴板粘贴（`Ctrl+V` / 从剪贴板添加）、文本导入、或含 `ssr://` / `juicity://` 的订阅链接都会自动识别；
   * `juicity://` 自动生成 `juicity-client` 的 JSON 配置及 `run -c %s` 启动参数；
-  * `ssr://` 自动生成兼容 `shadowsocksr-libev`（`ssr-local`）的 JSON 配置及 `-c %s` 启动参数。
+  * `ssr://` 自动生成 **`mihomo`（Clash.Meta）** 兼容的 JSON 配置（不含 GEO 规则，仅使用 `socks-port` 与 `MATCH,PROXY`，无需下载 GeoIP/MMDB 数据库）及 `-f %s` 启动参数。
 
 #### 使用步骤
-1. **准备外部可执行文件**（需自行从对应开源项目下载）：
-   * **Juicity**：从 [juicity/juicity Releases](https://github.com/juicity/juicity/releases) 下载对应系统的 `juicity-client`（Windows 为 `juicity-client.exe`）。
-   * **SSR**：准备支持 `-c config.json` 的外部 SSR 客户端（如 `shadowsocksr-libev` 的 `ssr-local.exe` / `ss-local.exe`）。
+1. **准备外部可执行文件**（均直接从官方 GitHub Releases 下载）：
+   * **Juicity**：从 [juicity/juicity Releases](https://github.com/juicity/juicity/releases) 下载对应系统的压缩包（Windows 下载 x86_64/amd64 zip），解压出 **`juicity-client.exe`**（注意选 `client`，不是 `server`）。
+   * **SSR（使用 `mihomo` 官方内核）**：从 [MetaCubeX/mihomo Releases](https://github.com/MetaCubeX/mihomo/releases) 下载对应系统的单文件可执行程序（Windows 常见为 `mihomo-windows-amd64-v3-*.zip` 或 `mihomo-windows-amd64-*.zip`，如老旧 CPU 可选 `compatible` 版），解压出 **`mihomo-windows-amd64.exe`**（可重命名为 `mihomo.exe`）。
 2. **在 Throne 中设置核心路径**（只需设置一次）：
    * 打开 **Settings（设置） → Core（核心） → Extra Core (Juicity / SSR)**：
      * **Juicity Core Path**：浏览选择 `juicity-client.exe`；
-     * **SSR Core Path**：浏览选择 `ssr-local.exe`；
+     * **SSR Core Path**：浏览选择 `mihomo.exe`（或 `mihomo-windows-amd64.exe`）；
      * **Local SOCKS Port**：默认 `10810`（导入 `juicity://` / `ssr://` 链接时默认使用的本地 SOCKS5 监听端口，请确保不与 Mixed inbound `2080`、DNS `5533` 等端口冲突）。
 3. **导入并连接**：
    * 直接复制 `juicity://...` 或 `ssr://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
@@ -73,10 +73,14 @@
    * 在 Chain（链式代理）中，`Extra Core` 节点只能放在**最后一跳（最顶层）**，且当前不会通过前置代理映射自动转发 `juicity-client` / `ssr-local` 的流量。
 4. **仅支持链接导入（`ssr://`、`juicity://`），不支持 Clash YAML / sing-box JSON 中的 `ssr` / `juicity`**：
    * 当前仅在 `SubscriptionParser::link` 做了链接格式解析；如果你的订阅是 Clash YAML 格式且包含 `type: ssr` 或 `type: juicity`，目前仍会被提示不支持的 Clash 类型而跳过。
-5. **不同 SSR 客户端的 JSON 字段差异**：
-   * 自动生成的 SSR JSON 采用 `shadowsocksr-libev`（`ssr-local`）格式（包含 `local_address`、`local_port`）。如果你使用的是字段结构不同的第三方 SSR 客户端（例如 `shadowsocksr-native` 使用 `client_settings` 嵌套对象），需要在节点编辑页点 **JSON Editor** 手动调整对应字段。
+5. **SSR 预设默认面向 `mihomo`（Clash.Meta）**：
+   * 自动生成的 SSR JSON 采用 `MetaCubeX/mihomo` 配置结构（`socks-port`、`bind-address`、`proxies[0].type = "ssr"`、`proxy-groups`、`rules: ["MATCH,PROXY"]`）和 `-f %s` 启动参数，且禁用了状态持久化（`profile.store-selected: false`）与 GeoIP 规则，开箱无需额外数据库文件。
+   * 如果你在节点编辑页修改了 `Socks port` 或 `Socks address`，保存时会自动同步更新 JSON 中的 `socks-port` 和 `bind-address`。
+   * 如需改用其他第三方 SSR 客户端（如 `ssr-local`），可在节点编辑页修改启动参数（`Args`）并点 **JSON Editor** 调整 JSON 字段。
+   * 提示：`mihomo` 在未传 `-d` 参数时默认使用用户目录（如 `%USERPROFILE%\.config\mihomo`）作为工作目录，如果此前用过旧版配置导致缓存干扰，可自行在 `Args` 中补充 `-d` 指定空目录（一般无需处理）。
 6. **必须依赖外部可执行文件**：
    * `sing-box` 与 `xray-core` 内核本身不包含 SSR 和 Juicity 协议，若未在设置或节点中配置有效的外部客户端 exe 路径，启动时会直接报错提示未设置核心路径。
+   * 注意：`shadowsocksrr/shadowsocksr-csharp`（`ShadowsocksR-dotnet4.0.exe`）是独立桌面 GUI 软件，不支持 `-f` / `-c` 命令行静默加载配置文件，**不能**作为 Extra Core 使用。
 
 ---
 
@@ -92,7 +96,7 @@
 | Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 检测内容以 `{` 或 `[` 开头时生成 `.json` 临时配置文件（否则为 `.conf`）；参数替换同时支持 `%s` 与 `%config%`。 |
 | Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"juicity"` / `"ssr"`）、`server` / `server_port` 持久化与 `DisplayAddress()`、`ExportIdentity()`、`ResolvedExtraCorePath()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseSsrLink()`。对有 preset 但未设路径的情况在导入校验时降级为 `Warning` 以便先导入后配置。 |
 | 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前校验 `ResolvedExtraCorePath()` 是否存在，并对参数与配置执行占位符展开；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://` 与 `ssr://` 解析分支。 |
-| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | `Settings` 增加 `extra_core_juicity_path`、`extra_core_ssr_path`、`extra_core_socks_port`（带端口冲突校验）；`EditExtraCore` 增加 `JSON Editor` 按钮、全局核心路径提示，并在有 preset 时允许留空覆盖路径。 |
+| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | `Settings` 增加 `extra_core_juicity_path`、`extra_core_ssr_path`（用于 `mihomo`）、`extra_core_socks_port`（带端口冲突校验）；`EditExtraCore` 增加 `JSON Editor` 按钮、全局核心路径提示、保存 SSR 预设时自动同步 `socks-port`/`bind-address`，并在有 preset 时允许留空覆盖路径。 |
 | 多语言翻译 | `res/translations/zh_CN.ts`<br>`res/translations/ru_RU.ts`<br>`res/translations/fa_IR.ts` | 补齐所有新增 UI 与校验文案翻译，确保 CI `check_translations.py` 检查通过。 |
 | CI 自动构建 | `.github/workflows/custom-windows-build.yml` | 新增面向本分支的 Windows x64 自动构建与打包工作流（保留上游 `build.yml` 不变）。 |
 

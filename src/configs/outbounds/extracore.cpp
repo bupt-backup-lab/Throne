@@ -1,5 +1,6 @@
 #include "include/configs/outbounds/extracore.h"
 
+#include <QJsonArray>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -205,20 +206,35 @@ namespace Configs {
         socksPort = defaultExtraCoreSocksPort();
         extraCorePreset = QStringLiteral("ssr");
         extraCorePath.clear();
-        extraCoreArgs = QStringLiteral("-c %s");
+        extraCoreArgs = QStringLiteral("-f %s");
 
-        QJsonObject conf{
+        QJsonObject proxy{
+            {"name", QStringLiteral("ssr")},
+            {"type", QStringLiteral("ssr")},
             {"server", host},
-            {"server_port", port},
+            {"port", port},
+            {"cipher", method},
             {"password", password},
-            {"method", method},
-            {"protocol", protocol},
-            {"protocol_param", protocolParam},
             {"obfs", obfs},
-            {"obfs_param", obfsParam},
-            {"local_address", socksAddress},
-            {"local_port", socksPort},
-            {"timeout", 300},
+            {"obfs-param", obfsParam},
+            {"protocol", protocol},
+            {"protocol-param", protocolParam},
+            {"udp", true},
+        };
+        QJsonObject conf{
+            {"socks-port", socksPort},
+            {"bind-address", socksAddress},
+            {"allow-lan", false},
+            {"mode", QStringLiteral("rule")},
+            {"log-level", QStringLiteral("info")},
+            {"profile", QJsonObject{{"store-selected", false}}},
+            {"proxies", QJsonArray{proxy}},
+            {"proxy-groups", QJsonArray{QJsonObject{
+                {"name", QStringLiteral("PROXY")},
+                {"type", QStringLiteral("select")},
+                {"proxies", QJsonArray{QStringLiteral("ssr")}},
+            }}},
+            {"rules", QJsonArray{QStringLiteral("MATCH,PROXY")}},
         };
         extraCoreConf = QJsonObject2QString(conf, false);
         return true;
