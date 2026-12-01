@@ -1391,7 +1391,7 @@
           <item row="1" column="0">
            <widget class="QLabel" name="label_extra_core_ssr">
             <property name="toolTip">
-             <string>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</string>
+             <string>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</string>
             </property>
             <property name="text">
              <string>SSR Core Path</string>

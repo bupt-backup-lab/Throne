@@ -1518,8 +1518,8 @@ Included: %2</source>
         <translation>SSR 核心路径</translation>
     </message>
     <message>
-        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
-        <translation>导入 ssr:// 链接时使用的外部 SSR 客户端（如 ssr-local）可执行文件路径。</translation>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>导入 ssr:// 链接时使用的 mihomo (Clash.Meta) 可执行文件路径。</translation>
     </message>
     <message>
         <source>Local SOCKS Port</source>

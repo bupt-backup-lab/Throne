@@ -60,6 +60,14 @@ bool EditExtraCore::onEnd() {
     outbound->socksAddress = ui->socks_address->text().trimmed();
     outbound->socksPort = ui->socks_port->text().trimmed().toInt();
     outbound->extraCoreConf = ui->config->toPlainText();
+    if (outbound->extraCorePreset == QLatin1String("ssr")) {
+        auto obj = QString2QJsonObject(outbound->extraCoreConf);
+        if (!obj.isEmpty() && obj.contains(QLatin1String("socks-port"))) {
+            obj[QStringLiteral("socks-port")] = outbound->socksPort;
+            obj[QStringLiteral("bind-address")] = outbound->socksAddress;
+            outbound->extraCoreConf = QJsonObject2QString(obj, false);
+        }
+    }
     outbound->extraCorePath = ui->path_combo->currentText().trimmed();
     outbound->extraCoreArgs = ui->args->text().trimmed();
     outbound->noLogs = ui->no_logs->isChecked();
