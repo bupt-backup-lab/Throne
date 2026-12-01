@@ -53,6 +53,22 @@ namespace Engine {
             return ent != nullptr && Configs::Protocols::Is(ent->type, Configs::Protocols::VpnEndpoint);
         }
 
+        bool testRunnerIsExtraCoreProfile(const std::shared_ptr<Configs::Profile>& ent) {
+            if (ent == nullptr) return false;
+            if (ent->outbound != nullptr && ent->outbound->IsExtraCore()) return true;
+            if (ent->type == "chain") {
+                if (const auto chain = ent->Chain(); chain != nullptr) {
+                    for (const int hopID : chain->list) {
+                        const auto hopEnt = Configs::dataManager->profilesRepo->GetProfile(hopID);
+                        if (hopEnt != nullptr && hopEnt->outbound != nullptr && hopEnt->outbound->IsExtraCore()) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         // Mirror the core's URLTestTimeout, TunnelStartupTimeout, TunnelHandshakeTimeout and normalizeConcurrency.
         constexpr int kTestRunnerCoreDefaultTimeoutMs = 5000;
         constexpr int kTestRunnerTunnelStartupMs = 5000;
@@ -327,6 +343,7 @@ namespace Engine {
 
         libcore::TestReq req;
         testRunnerFillCommonTestReq(req, target);
+        req.test_current = target.testCurrent;
         req.url = Configs::dataManager->settingsRepo->test_latency_url.toStdString();
         req.max_concurrency = Configs::dataManager->settingsRepo->test_concurrent;
         req.test_timeout_ms = Configs::dataManager->settingsRepo->url_test_timeout_ms;
@@ -735,8 +752,36 @@ namespace Engine {
                 if (stopRequested_.load()) break;
                 const auto profileIDsSlice = profileIDs.mid(i, kTestRunnerBatchSize);
                 auto profiles = Configs::dataManager->profilesRepo->GetProfileBatch(profileIDsSlice);
-                for (const auto& profile : profiles) tested[profile->gid] << profile->id;
-                runBatch(profiles, profileIDsSlice);
+                QList<std::shared_ptr<Configs::Profile>> batchProfiles;
+                QList<int> batchIDs;
+                for (const auto& profile : profiles) {
+                    if (testRunnerIsExtraCoreProfile(profile)) {
+                        if (!isUrl) {
+                            MW_show_log(MainWindowTr::tr("Extra Core profile \"%1\" does not support Exit IP batch test.").arg(profile->outbound->DisplayTypeAndName()));
+                            continue;
+                        }
+                        if (profile->id == runningProfileId()) {
+                            tested[profile->gid] << profile->id;
+                            Target target;
+                            target.testCurrent = true;
+                            target.entID = profile->id;
+                            target.onResult = onResult;
+                            runUrlProbe(target);
+                            runOnUiThread([=, this] {
+                                observer_->testedProfilesChanged({profile->id});
+                            });
+                        } else {
+                            MW_show_log(MainWindowTr::tr("Start Extra Core profile \"%1\" first to test latency.").arg(profile->outbound->DisplayTypeAndName()));
+                        }
+                        continue;
+                    }
+                    tested[profile->gid] << profile->id;
+                    batchProfiles << profile;
+                    batchIDs << profile->id;
+                }
+                if (!batchProfiles.isEmpty() && !stopRequested_.load()) {
+                    runBatch(batchProfiles, batchIDs);
+                }
             }
             // Results are set on the main thread, and everything below reads them.
             testRunnerAwaitResults();
@@ -937,7 +982,23 @@ namespace Engine {
                 for (const int id : profileIDs) {
                     if (stopRequested_.load()) break;
                     const auto profiles = Configs::dataManager->profilesRepo->GetProfileBatch({id});
-                    for (const auto& profile : profiles) tested[profile->gid] << profile->id;
+                    if (profiles.isEmpty()) continue;
+                    const auto& profile = profiles.first();
+                    if (testRunnerIsExtraCoreProfile(profile)) {
+                        if (profile->id == runningProfileId()) {
+                            tested[profile->gid] << profile->id;
+                            testingCurrent_.store(true);
+                            Target target;
+                            target.testCurrent = true;
+                            target.entID = profile->id;
+                            runSpeedProbe(target);
+                            testingCurrent_.store(false);
+                        } else {
+                            MW_show_log(MainWindowTr::tr("Start Extra Core profile \"%1\" first to run speed test.").arg(profile->outbound->DisplayTypeAndName()));
+                        }
+                        continue;
+                    }
+                    tested[profile->gid] << profile->id;
                     runBatch(profiles);
                 }
             } else

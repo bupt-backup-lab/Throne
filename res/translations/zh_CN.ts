@@ -9914,6 +9914,18 @@ Error: %2</source>
         <source>Save current order</source>
         <translation>保存当前顺序</translation>
     </message>
+    <message>
+        <source>Extra Core profile &quot;%1&quot; does not support Exit IP batch test.</source>
+        <translation>自定义核心配置 &quot;%1&quot; 不支持批量出口 IP 测试。</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to test latency.</source>
+        <translation>请先启动自定义核心配置 &quot;%1&quot; 后再测延迟。</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to run speed test.</source>
+        <translation>请先启动自定义核心配置 &quot;%1&quot; 后再测速。</translation>
+    </message>
 </context>
 <context>
     <name>MuxSettingsWidget</name>

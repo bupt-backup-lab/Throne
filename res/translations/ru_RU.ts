@@ -10002,6 +10002,18 @@ Error: %2</source>
         <source>Save current order</source>
         <translation>Сохранить текущий порядок</translation>
     </message>
+    <message>
+        <source>Extra Core profile &quot;%1&quot; does not support Exit IP batch test.</source>
+        <translation>Профиль Extra Core &quot;%1&quot; не поддерживает пакетную проверку Exit IP.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to test latency.</source>
+        <translation>Сначала запустите профиль Extra Core &quot;%1&quot; для теста задержки.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to run speed test.</source>
+        <translation>Сначала запустите профиль Extra Core &quot;%1&quot; для теста скорости.</translation>
+    </message>
 </context>
 <context>
     <name>OtpItem</name>
