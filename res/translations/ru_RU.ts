@@ -1534,8 +1534,8 @@ Throne will restart to complete the restore.</source>
         <translation>Строки, совпадающие с этим регулярным выражением, отбрасываются до попадания в журнал.</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Juicity)</source>
-        <translation>Дополнительное ядро (SSR / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>Дополнительное ядро (SSR / Goflyway / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1568,6 +1568,14 @@ Throne will restart to complete the restore.</source>
     <message>
         <source>Extra Core SOCKS</source>
         <translation>SOCKS дополнительного ядра</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>Путь к ядру Goflyway</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>Путь к исполняемому файлу CLI-клиента goflyway для профилей Goflyway.</translation>
     </message>
 </context>
 <context>
@@ -2969,6 +2977,10 @@ Throne will restart to complete the restore.</source>
     <message>
         <source>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</source>
         <translation>Дополнительные настройки XHTTP в формате JSON: заполнение (padding), настройка выгрузки, ключи сессии, xmux и downloadSettings.</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>Extra Core (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -6136,6 +6148,26 @@ Close without saving?</source>
     <message>
         <source>Using Settings &gt; Core: %1</source>
         <translation>Из Настройки &gt; Ядро: %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Сервер</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Порт</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Пароль</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>Протокол</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -11922,6 +11954,10 @@ Throne продолжает попытки в фоне; перезапуск Thr
         <source>Extra core executable does not exist: %1</source>
         <translation>Исполняемый файл дополнительного ядра не найден: %1</translation>
     </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>Extra Core (Goflyway)</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -15836,6 +15872,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Extra core executable path is empty.</source>
         <translation>Путь к исполняемому файлу дополнительного ядра пуст.</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не указан исполняемый файл Goflyway. Укажите путь к ядру Goflyway в Настройки &gt; Ядро или в этом профиле.</translation>
     </message>
 </context>
 <context>

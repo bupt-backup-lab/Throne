@@ -32,4 +32,5 @@ private:
     Ui::EditExtraCore *ui;
     std::shared_ptr<Configs::Profile> ent;
     QPointer<Validation::Form> form;
+    bool isGoflyway_ = false;
 };

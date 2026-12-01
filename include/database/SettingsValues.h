@@ -323,8 +323,9 @@ namespace Configs {
 
         // Extra Core Paths & Presets
         QStringList extraCorePaths = {};
-        QString extra_core_juicity_path = "";
         QString extra_core_ssr_path = "";
+        QString extra_core_goflyway_path = "";
+        QString extra_core_juicity_path = "";
         int extra_core_socks_port = 10810;
 
         // Last 5 custom entries per field.
