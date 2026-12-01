@@ -1498,8 +1498,8 @@ Included: %2</source>
         <translation>匹配这个正则表达式的日志行将会在到达日志前被丢弃。</translation>
     </message>
     <message>
-        <source>Extra Core (Juicity / SSR)</source>
-        <translation>额外核心 (Juicity / SSR)</translation>
+        <source>Extra Core (SSR / Juicity)</source>
+        <translation>额外核心 (SSR / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>

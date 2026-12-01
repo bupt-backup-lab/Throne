@@ -1347,48 +1347,10 @@
           </sizepolicy>
          </property>
          <property name="title">
-          <string>Extra Core (Juicity / SSR)</string>
+          <string>Extra Core (SSR / Juicity)</string>
          </property>
          <layout class="QFormLayout" name="formLayout_extra_core">
           <item row="0" column="0">
-           <widget class="QLabel" name="label_extra_core_juicity">
-            <property name="toolTip">
-             <string>Executable path for juicity-client used when importing juicity:// links.</string>
-            </property>
-            <property name="text">
-             <string>Juicity Core Path</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="1">
-           <widget class="QWidget" name="extra_core_juicity_row" native="true">
-            <layout class="QHBoxLayout" name="extra_core_juicity_layout">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <item>
-              <widget class="QLineEdit" name="extra_core_juicity_path"/>
-             </item>
-             <item>
-              <widget class="QPushButton" name="extra_core_juicity_browse">
-               <property name="text">
-                <string>Browse</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item row="1" column="0">
            <widget class="QLabel" name="label_extra_core_ssr">
             <property name="toolTip">
              <string>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</string>
@@ -1398,7 +1360,7 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="1">
+          <item row="0" column="1">
            <widget class="QWidget" name="extra_core_ssr_row" native="true">
             <layout class="QHBoxLayout" name="extra_core_ssr_layout">
              <property name="leftMargin">
@@ -1418,6 +1380,44 @@
              </item>
              <item>
               <widget class="QPushButton" name="extra_core_ssr_browse">
+               <property name="text">
+                <string>Browse</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="label_extra_core_juicity">
+            <property name="toolTip">
+             <string>Executable path for juicity-client used when importing juicity:// links.</string>
+            </property>
+            <property name="text">
+             <string>Juicity Core Path</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QWidget" name="extra_core_juicity_row" native="true">
+            <layout class="QHBoxLayout" name="extra_core_juicity_layout">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="extra_core_juicity_path"/>
+             </item>
+             <item>
+              <widget class="QPushButton" name="extra_core_juicity_browse">
                <property name="text">
                 <string>Browse</string>
                </property>

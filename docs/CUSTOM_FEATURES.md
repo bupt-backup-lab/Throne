@@ -72,7 +72,7 @@
 
 #### 第二步：在 Throne 中配置一次全局路径
 1. 打开 Throne → **Settings（设置） → Core（核心）**；
-2. 找到 **Extra Core (Juicity / SSR)** 区域：
+2. 找到 **Extra Core (SSR / Juicity)** 区域：
    * **Juicity Core Path**：选择 `juicity-client.exe`；
    * **SSR Core Path**：选择 `mihomo.exe`；
    * **Local SOCKS Port**：默认 `10810`（作为内部与 Throne 通信的本地 SOCKS5 端口；请确保不与 Mixed 入站端口 `2080`、内置 DNS 端口或本机其他软件端口冲突）。
@@ -164,7 +164,7 @@
 1. **导入订阅里的 Clash YAML 格式 SSR/Juicity 节点没反应？**
    * 目前仅在 `SubscriptionParser::link()` 实现了基于 URL Scheme 的 `ssr://` 和 `juicity://` 链接解析。若订阅返回的是 Clash YAML 且其中包含 `type: ssr` 或 `type: juicity`，当前仍会按不支持的 Clash 类型处理。如果服务端支持 base64 节点列表订阅（每行一个 `ssr://...` / `juicity://...`），即可直接识别导入。
 2. **启动提示 `Extra Core path is not set` 或文件不存在？**
-   * 请检查 **Settings → Core → Extra Core (Juicity / SSR)** 是否已正确选择对应的 `.exe` 文件，且文件名没有多出额外的压缩包后缀或路径被移动。
+   * 请检查 **Settings → Core → Extra Core (SSR / Juicity)** 是否已正确选择对应的 `.exe` 文件，且文件名没有多出额外的压缩包后缀或路径被移动。
 3. **启动后 `mihomo` 报错端口被占用，或与旧 Clash 配置冲突？**
    * 可在 **Settings → Core** 将 `Local SOCKS Port` 从默认 `10810` 改为其他未占用端口（如 `10812`），新导入的节点会自动使用新端口；已存在的旧节点可双击编辑修改 `Socks port` 后点 OK（保存时会自动同步 JSON 里的 `socks-port`）。
    * 若本机 `%USERPROFILE%\.config\mihomo` 目录曾存放过其他规则/缓存导致异常，可在节点编辑界面的 `Args` 字段补充 `-d %s_dir` 或指定一个空目录（一般极少需要）。
