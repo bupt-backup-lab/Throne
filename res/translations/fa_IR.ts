@@ -4990,6 +4990,18 @@ Error: %2</source>
         <source>Save current order</source>
         <translation>ذخیره ترتیب فعلی</translation>
     </message>
+    <message>
+        <source>Extra Core profile &quot;%1&quot; does not support Exit IP batch test.</source>
+        <translation>پروفایل Extra Core «%1» از آزمایش دسته‌ای Exit IP پشتیبانی نمی‌کند.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to test latency.</source>
+        <translation>ابتدا پروفایل Extra Core «%1» را برای آزمایش تأخیر اجرا کنید.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile &quot;%1&quot; first to run speed test.</source>
+        <translation>ابتدا پروفایل Extra Core «%1» را برای آزمایش سرعت اجرا کنید.</translation>
+    </message>
 </context>
 <context>
     <name>ProfilesTableFilterHeader</name>

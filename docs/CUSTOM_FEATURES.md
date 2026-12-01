@@ -1,8 +1,22 @@
-# Throne 定制分支说明（使用指南 · 开发文档 · 上游同步维护）
+# Throne 定制分支说明（使用指南 · 工作原理 · 开发文档 · 上游同步维护）
 
 对应分支：`feat/order-menu-ssr-juicity`
 
-本分支在原版 Throne 基础上新增了三项实用功能，全部采用**非侵入式、不修改 `sing-box` / `xray-core` 代理内核协议栈**的方案实现，最大化降低与上游同步合并的冲突风险。
+本分支在原版 Throne 基础上新增了三项实用功能，全部采用**最小侵入式设计**——不修改 `sing-box` / `xray-core` 协议栈，也不改动 `libcore.proto` RPC 协议——在满足日常使用的同时，最大化降低后续同步上游代码时的合并冲突成本。
+
+---
+
+## 目录
+- [一、功能清单与使用说明](#一功能清单与使用说明)
+  - [1. 节点列表左上角恢复顺序 + 保存当前顺序](#1-节点列表左上角恢复顺序--保存当前顺序)
+  - [2. 右键一级菜单 Delete 下方新增测速与延迟测试](#2-右键一级菜单-delete-下方新增测速与延迟测试)
+  - [3. 直接复制 ssr:// 和 juicity:// 链接导入与使用](#3-直接复制-ssr-和-juicity-链接导入与使用)
+- [二、SSR / Juicity 节点测延迟与测速使用方式（Route B）](#二ssr--juicity-节点测延迟与测速使用方式route-b)
+- [三、工作原理与原生节点对比（TUN / 系统代理 / 路由 / 链式代理 / allow-lan）](#三工作原理与原生节点对比tun--系统代理--路由--链式代理--allow-lan)
+- [四、已知限制与排错 FAQ](#四已知限制与排错-faq)
+- [五、开发文档（改动清单与架构说明）](#五开发文档改动清单与架构说明)
+- [六、如何跟踪上游仓库持续维护](#六如何跟踪上游仓库持续维护)
+- [七、如何通过 GitHub Actions 自动打包与发布](#七如何通过-github-actions-自动打包与发布)
 
 ---
 
@@ -10,165 +24,243 @@
 
 ### 1. 节点列表左上角恢复顺序 + 保存当前顺序
 
-#### 解决的痛点
-* 表格左上角（行号列与列头交叉处的空白方块）在 Qt 默认行为下绑定为“全选（Select All）”。
-* 当你整理好节点顺序或按某一列临时排序后，希望能够一键还原到自己保存好的顺序，同时也能把当前整理好的顺序固化保存下来。
+#### 解决的问题
+* Qt 表格控件默认将**左上角空白方块**（行号与表头交叉处）绑定为“全选（Select All）”，点一下会把所有节点全选，容易误操作，且无法像旧版那样一键还原顺序。
+* 鼠标拖拽行可以调整自定义顺序，但如果通过表头列（如按延迟、名称、流量）排完序后想把当前排序直接“固化”为以后默认顺序，原版缺少显式保存入口。
 
-#### 使用方法
-* **保存你整理好的顺序**：
-  * 方式一：右键点击表格**左上角按钮** → 选择 **保存当前顺序（Save current order）**。
-  * 方式二：右键点击任意**列头（如 Type / Address / Name / Latency）** → 选择 **保存当前顺序（Save current order）**。
-  * 说明：如果你通过鼠标拖拽调整行顺序，软件也会自动更新保存的自定义顺序；但如果你先点了某列排序（例如按延迟或名称排序），再点击“保存当前顺序”，即可将当前的排序结果正式固化为你的基准顺序并持久化到数据库。
-* **恢复到已保存顺序**：
-  * **左键点击左上角按钮**：立即取消当前列排序并恢复到你保存的顺序（`RestoreOriginalOrder()`）。
-  * 同样也可以通过**左上角右键菜单 → 恢复已保存顺序**，或在排序状态下通过**列头右键菜单 → Restore original order**恢复。
-* **仍需全选怎么办**：
-  * 右键点击左上角按钮 → 选择 **全选（Select all）**（或直接在表格内按 `Ctrl+A`）。
+#### 操作方式
+* **保存整理后的顺序**：
+  * **方式一**：右键点击表格**左上角按钮** → **保存当前顺序（Save current order）**。
+  * **方式二**：右键点击任意**列表头**（如 `Type` / `Address` / `Name` / `Latency`）→ **保存当前顺序（Save current order）**。
+  * 保存动作会把当前显示的节点顺序写入当前分组的 `custom_order` 与 `profiles` 并清零列排序状态，重启软件后依然生效。
+  * 注：普通状态下直接鼠标拖拽行仍然会自动保存排序结果。
+* **一键恢复到保存好的顺序**：
+  * **左键点击左上角按钮**：立即清除当前列排序指示器并恢复到已保存顺序。
+  * 也可以右键左上角按钮 → **恢复已保存顺序（Restore saved order）**，或在列排序激活时右键列头 → `Restore original order`。
+* **需要全选节点时**：
+  * 右键左上角按钮 → **全选（Select all）**，或者在节点表格区域直接按键盘快捷键 `Ctrl+A`。
 
 ---
 
 ### 2. 右键一级菜单 `Delete` 下方新增测速与延迟测试
 
-#### 功能说明
-* 保留原有的 **Test** 二级菜单及其中所有测试项（URL test、Speed test、Service check、Exit IP、Resolve domain 等）不变；
-* 在节点右键一级菜单的 **Delete（删除）** 下方新增分隔线，并直接提供 **URL test**（`Ctrl+Shift+S`）和 **Speed test**（`Ctrl+Shift+P`）两个一级菜单项，选中节点后右键即可直接触发，与二级菜单中的按钮共享启用状态与快捷键。
+* 保留原有的 **Test（测试）** 二级菜单及其中所有项目（URL test、Speed test、Service check、Exit IP、Resolve domain、Stop testing、Clear results）完全不变；
+* 在节点右键**一级菜单**的 **Delete（删除）** 下方新增一条分隔线，并在其下方直接放置：
+  * **URL test**（`Ctrl+Shift+S`）
+  * **Speed test**（`Ctrl+Shift+P`）
+* 选中单个或多个节点后，右键即可直接在一级菜单点选测延迟或测速，启用条件和快捷键与二级菜单保持一致。
 
 ---
 
-### 3. 直接复制 `ssr://` 和 `juicity://` 链接使用（通过 Extra Core）
+### 3. 直接复制 `ssr://` 和 `juicity://` 链接导入与使用
 
-#### 实现原理
-* 本分支**没有**修改 `sing-box` 内核，而是将 `ssr://` 与 `juicity://` 链接在导入阶段自动解析为 Throne 原生的 **`Extra Core`（额外核心）** 节点：
-  * 剪贴板粘贴（`Ctrl+V` / 从剪贴板添加）、文本导入、或含 `ssr://` / `juicity://` 的订阅链接都会自动识别；
-  * `juicity://` 自动生成 `juicity-client` 的 JSON 配置及 `run -c %s` 启动参数；
-  * `ssr://` 自动生成 **`mihomo`（Clash.Meta）** 兼容的 JSON 配置（不含 GEO 规则，仅使用 `socks-port` 与 `MATCH,PROXY`，无需下载 GeoIP/MMDB 数据库）及 `-f %s` 启动参数。
+#### 实现方式概述
+原版 Throne 依赖 `sing-box` 与 `xray-core`，而上游这两个内核分别移除了 SSR 和 Juicity（或者从未内置支持）。本分支通过 Throne 原生的 **`Extra Core`（额外核心）** 机制来运行外部轻量级官方客户端：
+* **`ssr://` 链接**：解析并生成 **`MetaCubeX/mihomo`** 兼容的最小 JSON 配置（仅包含单个 `ssr` 代理节点、`socks-port` 本地监听与 `"MATCH,PROXY"`，不依赖任何 GeoIP/MMDB/SRS 数据库文件），启动参数为 `-f %s`。
+* **`juicity://` 链接**：解析并生成 **`juicity/juicity`（`juicity-client`）** 官方 JSON 配置，启动参数为 `run -c %s`。
 
-#### 使用步骤
-1. **准备外部可执行文件**（均直接从官方 GitHub Releases 下载）：
-   * **Juicity**：从 [juicity/juicity Releases](https://github.com/juicity/juicity/releases) 下载对应系统的压缩包（Windows 下载 x86_64/amd64 zip），解压出 **`juicity-client.exe`**（注意选 `client`，不是 `server`）。
-   * **SSR（使用 `mihomo` 官方内核）**：从 [MetaCubeX/mihomo Releases](https://github.com/MetaCubeX/mihomo/releases) 下载对应系统的单文件可执行程序（Windows 常见为 `mihomo-windows-amd64-v3-*.zip` 或 `mihomo-windows-amd64-*.zip`，如老旧 CPU 可选 `compatible` 版），解压出 **`mihomo-windows-amd64.exe`**（可重命名为 `mihomo.exe`）。
-2. **在 Throne 中设置核心路径**（只需设置一次）：
-   * 打开 **Settings（设置） → Core（核心） → Extra Core (Juicity / SSR)**：
-     * **Juicity Core Path**：浏览选择 `juicity-client.exe`；
-     * **SSR Core Path**：浏览选择 `mihomo.exe`（或 `mihomo-windows-amd64.exe`）；
-     * **Local SOCKS Port**：默认 `10810`（导入 `juicity://` / `ssr://` 链接时默认使用的本地 SOCKS5 监听端口，请确保不与 Mixed inbound `2080`、DNS `5533` 等端口冲突）。
-3. **导入并连接**：
-   * 直接复制 `juicity://...` 或 `ssr://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
-   * 列表会显示 `Extra Core (Juicity)` 或 `Extra Core (SSR)`，Address 列会显示服务器地址和端口；
-   * 选中节点按回车或点绿色启动按钮即可连接（支持系统代理和 Tun 模式，首次运行某一外部核心路径时，Throne 安全机制会弹出权限确认提示，确认一次即可）。
-   * 小提示：即使你**先导入链接、后在设置里填写核心路径**也可以！只要单节点里的 `Core path` 留空，运行时会自动读取 `Settings → Core` 中配置的全局路径；如果某个节点想单独指定不同的程序版本，也可以在节点编辑页手动覆盖 `Core path`。
+#### 第一步：下载外部核心程序
+两个程序均从各自官方 GitHub Releases 下载即可（与主程序放在同一文件夹或固定目录中，避免后续移动路径）：
+1. **SSR（使用 `mihomo` 官方内核）**：
+   * 下载地址：[MetaCubeX/mihomo Releases](https://github.com/MetaCubeX/mihomo/releases)
+   * Windows 推荐文件：`mihomo-windows-amd64-v3-*.zip` 或 `mihomo-windows-amd64-*.zip`（老旧 CPU 可选 `compatible` 版本）。
+   * 解压后会得到一个单文件可执行程序，例如 `mihomo-windows-amd64.exe`（可重命名为 `mihomo.exe`）。
+   * 注意：`shadowsocksrr/shadowsocksr-csharp` 是独立桌面 GUI 程序，不支持命令行 `-f`/`-c` 静默读取配置，**不能**用于 Extra Core。
+2. **Juicity（使用 `juicity-client`）**：
+   * 下载地址：[juicity/juicity Releases](https://github.com/juicity/juicity/releases)
+   * Windows 选择 `juicity-windows-x86_64.zip`（或对应架构），解压出 **`juicity-client.exe`**（切勿误选 `juicity-server.exe`）。
 
----
+#### 第二步：在 Throne 中配置一次全局路径
+1. 打开 Throne → **Settings（设置） → Core（核心）**；
+2. 找到 **Extra Core (Juicity / SSR)** 区域：
+   * **Juicity Core Path**：选择 `juicity-client.exe`；
+   * **SSR Core Path**：选择 `mihomo.exe`；
+   * **Local SOCKS Port**：默认 `10810`（作为内部与 Throne 通信的本地 SOCKS5 端口；请确保不与 Mixed 入站端口 `2080`、内置 DNS 端口或本机其他软件端口冲突）。
+3. 点击确定保存。
 
-## 二、已知限制与不能使用的功能（重要）
+> 提示：**先导入链接、再配核心路径**也完全没问题！只要节点的 `Core path` 保持留空（界面显示灰色提示 `Using Settings > Core...`），启动时会自动读取全局设置中的核心路径；如果你只想针对个别节点指定不同版本的可执行文件，也可以在该节点编辑窗口中手动填写覆盖路径。
 
-由于 `ssr://` 与 `juicity://` 是通过 `Extra Core` 外部进程机制驱动，受限于 Throne 现有架构，存在以下明确限制：
-
-1. **无法批量 URL Test / 批量 Speed Test / 批量 Exit IP / Service Check**：
-   * Throne 在 [generate_test.cpp](file:///d:/workspace/antigravity/Throne/src/configs/generate_test.cpp) 中会直接跳过所有 `ExtraCore` 节点（日志显示 `Skipping extra-core conf`）。
-   * 如果需要确认当前 `Extra Core` 节点是否连通，请先启动连接该节点，然后使用状态栏或工具菜单的**测试当前节点延迟 / 当前节点测速**。
-2. **同时只能运行一个 Extra Core 实例，且不能用于 Auto Selector**：
-   * Go 内核（`core/internal/rpc/lifecycle.go`）只维护单个全局 `extraProcess` 实例，因此不能把多个 `Extra Core` 节点放进 `Auto Selector` 自动选择池。
-3. **链式代理限制**：
-   * 在 Chain（链式代理）中，`Extra Core` 节点只能放在**最后一跳（最顶层）**，且当前不会通过前置代理映射自动转发 `juicity-client` / `ssr-local` 的流量。
-4. **仅支持链接导入（`ssr://`、`juicity://`），不支持 Clash YAML / sing-box JSON 中的 `ssr` / `juicity`**：
-   * 当前仅在 `SubscriptionParser::link` 做了链接格式解析；如果你的订阅是 Clash YAML 格式且包含 `type: ssr` 或 `type: juicity`，目前仍会被提示不支持的 Clash 类型而跳过。
-5. **SSR 预设默认面向 `mihomo`（Clash.Meta）**：
-   * 自动生成的 SSR JSON 采用 `MetaCubeX/mihomo` 配置结构（`socks-port`、`bind-address`、`proxies[0].type = "ssr"`、`proxy-groups`、`rules: ["MATCH,PROXY"]`）和 `-f %s` 启动参数，且禁用了状态持久化（`profile.store-selected: false`）与 GeoIP 规则，开箱无需额外数据库文件。
-   * 如果你在节点编辑页修改了 `Socks port` 或 `Socks address`，保存时会自动同步更新 JSON 中的 `socks-port` 和 `bind-address`。
-   * 如需改用其他第三方 SSR 客户端（如 `ssr-local`），可在节点编辑页修改启动参数（`Args`）并点 **JSON Editor** 调整 JSON 字段。
-   * 提示：`mihomo` 在未传 `-d` 参数时默认使用用户目录（如 `%USERPROFILE%\.config\mihomo`）作为工作目录，如果此前用过旧版配置导致缓存干扰，可自行在 `Args` 中补充 `-d` 指定空目录（一般无需处理）。
-6. **必须依赖外部可执行文件**：
-   * `sing-box` 与 `xray-core` 内核本身不包含 SSR 和 Juicity 协议，若未在设置或节点中配置有效的外部客户端 exe 路径，启动时会直接报错提示未设置核心路径。
-   * 注意：`shadowsocksrr/shadowsocksr-csharp`（`ShadowsocksR-dotnet4.0.exe`）是独立桌面 GUI 软件，不支持 `-f` / `-c` 命令行静默加载配置文件，**不能**作为 Extra Core 使用。
+#### 第三步：导入与编辑链接
+* 复制任意 `ssr://...` 或 `juicity://...` 链接（支持单条或混合多条文本、或订阅返回中的链接）；
+* 在 Throne 主窗口按 `Ctrl+V`（或右键节点列表空白处 → 从剪贴板添加）；
+* 节点列表中会生成类型为 `Extra Core (SSR)` 或 `Extra Core (Juicity)` 的节点，Address 列会显示远端服务器地址和端口；
+* 双击编辑该节点时，右侧新增了 **JSON Editor** 按钮方便格式化和编辑 JSON；如果你修改了节点编辑框里的 `Socks port` 或 `Socks address`，保存时会自动同步更新 `mihomo` JSON 中的 `socks-port` 和 `bind-address`。
 
 ---
 
-## 三、开发文档（修改文件与技术细节）
+## 二、SSR / Juicity 节点测延迟与测速使用方式（Route B）
+
+原版 Throne 在批量测试引擎（`BuildTestConfig`）中会直接跳过所有 `Extra Core` 节点并输出 `Skipping extra-core conf`，因此直接选中未启动的 `Extra Core` 节点右键测速会跳过、表格没有任何延迟/速度数值。
+
+本分支采用**最小侵入的 Route B 方案**解决了交互问题：
+
+### 正确测延迟 / 测速步骤
+1. **先启动该节点**：选中 `Extra Core (SSR)` 或 `Extra Core (Juicity)` 节点，按回车键或点击顶部绿色启动按钮（▶），等待日志出现核心启动成功信息。
+   * 说明：首次运行某个外部 exe 路径时，Throne 的安全机制会弹出一次运行确认框，允许即可。
+2. **直接右键测延迟或测速**：
+   * 右键该**正在运行中**的 `Extra Core` 节点 → 在 **Delete** 下方直接点击 **URL test**（`Ctrl+Shift+S`）或 **Speed test**（`Ctrl+Shift+P`）（或从 `Test` 二级菜单点选）。
+   * 底层会自动通过 Go 内核的 `test_current = true` 对当前正在工作的代理通道发起 URL 延迟测试或 Speedtest 测速，并**自动把结果写回主列表该节点的 `Latency` / `Speed` 列中**，同时正常累计测速流量统计。
+3. 如果节点**尚未启动**时直接右键点击 URL test / Speed test：
+   * 日志栏会给出清晰中文/英文提示：`请先启动自定义核心配置 "..." 后再测延迟。` / `请先启动自定义核心配置 "..." 后再测速。`，而不会只打印一句含糊的 `Skipping extra-core conf`。
+4. 你也可以同样使用工具栏 **Tools → Speedtest Current** 或底部状态栏点击测速。
+
+### 为什么不能像 VLESS / SS 一样选中 10 个停止中的 SSR/Juicity 节点一起批量测速？
+* 原生节点均运行在同一个 `sing-box` 进程内，测试器只需动态生成一个带多个 `outbound` 的临时配置即可同时并发测试 10~100 个节点。
+* 而 `Extra Core` 依赖独立外部二进制进程（`mihomo.exe` / `juicity-client.exe`），如果要离线批量测试 N 个节点，就必须在测试期管理 N 个并发外部进程、动态分配 N 个不冲突的本地端口，并大改 `libcore.proto` 和 Go 端 `testenv`，这会带来很高的源码耦合度和上游同步冲突风险。
+* 采用 Route B 只在当前激活节点上复用 Go 原生已有的 `test_current` 通道，做到了零内核/Protobuf 改动且可直接右键把结果写回当前行。
+
+---
+
+## 三、工作原理与原生节点对比（TUN / 系统代理 / 路由 / 链式代理 / allow-lan）
+
+很多人会关心：通过 `Extra Core` 跑起来的 SSR 和 Juicity，和原生 `sing-box`/`xray` 节点在使用体验上到底有哪些一样、哪些不一样？
+
+### 1. 流量链路图
+当启动一个 `Extra Core (SSR)` 或 `Extra Core (Juicity)` 节点时，实际流量路径如下：
+
+```text
+[你的浏览器 / 软件 / TUN 虚拟网卡]
+          │
+          ▼
+[Throne 主内核 sing-box]
+  ├─ 入站：Mixed (默认 127.0.0.1:2080) / System Proxy / TUN 网卡
+  ├─ DNS 解析与路由引擎：根据 Throne 的 Routing 分流规则（直连 / 拦截 / 代理）
+  └─ 命中「代理」的流量 ──► 转发到本地 outbound: socks5://127.0.0.1:10810
+                                    │
+                                    ▼
+                     [外部进程：mihomo.exe 或 juicity-client.exe]
+                                    │  (配置中 MATCH,PROXY 纯转发，无额外规则)
+                                    ▼
+                        [远端 SSR / Juicity 服务器]
+```
+
+为了防止流量在 TUN 模式下死循环，Throne 在生成 `sing-box` 路由表时（`generate_route.cpp`）会自动为外部核心的可执行文件路径注入一条高优先级的 `process_path -> direct` 直连规则。
+
+### 2. 与原生节点能力对照表
+
+| 特性 / 场景 | 是否支持 | 详细说明 |
+| :--- | :---: | :--- |
+| **系统代理（System Proxy）** | **支持** | 与原生节点完全一致。系统/浏览器连接 Throne 的 Mixed 端口，经过 `sing-box` 分流后走 `10810` 转发出去。 |
+| **TUN 模式（虚拟网卡全局/规则接管）** | **支持** | 与原生节点完全一致。`sing-box` 接管 TUN 流量后分流给外部核心，并自动对其 exe 进程放行直连，防止回环。 |
+| **Throne 路由规则、分流、绕过大陆、自定义 DNS** | **支持** | **全部由 Throne 的 `sing-box` 统一处理**。直连和拦截流量不会进入 `mihomo` / `juicity-client`；`mihomo` 内部仅保留最简 `MATCH,PROXY` 当作纯隧道出口。 |
+| **流量统计与实时速度图 / 连接表** | **支持** | 流量仍经过 `sing-box`，因此主界面的流量图、Connections 连接面板和节点流量统计全部正常显示。 |
+| **链式代理（Chain）** | **有限支持** | 在 `generate_chain.cpp` 中有限制：**一个链里最多只能放 1 个 Extra Core，且只能放在最后一跳（链编辑界面的最顶部 / Final Hop）**。流量顺序为 `你的电脑 → sing-box 前置跳 → Extra Core → 远端` 是不允许反向嵌套的，目前机制只允许 `Extra Core` 作为终端出口接入，且不能把前面的节点当做外部 exe 的前置跳代理。 |
+| **Auto Selector（自动选择 / 故障转移池）** | **不支持** | Go 端同一时刻只维护一个全局外部进程槽位，因此 `Extra Core` 节点无法放入 `Auto Selector` 池中轮询。 |
+| **单节点右键延迟 / 测速** | **支持（先启动后测试）** | 启动节点后，可在一级右键菜单直接 `URL test` / `Speed test` 并更新表格当前行结果。 |
+| **多选批量离线测延迟 / 测速 / Exit IP** | **不支持** | 批量构建会跳过未启动的 `Extra Core` 节点并在日志中给出提示。 |
+
+### 3. 关于 `mihomo` JSON 中的 `"allow-lan": false` 与 `"bind-address": "127.0.0.1"`
+很多用户看到编辑框中生成了这两行配置会产生疑问：**“如果我在 Throne 里开启了局域网共享，这里写 `false` 和 `127.0.0.1` 是不是会拦截局域网设备？”**
+
+**答案是：不会，应该保持默认值，以 Throne 软件设置为准。** 原因如下：
+1. **局域网设备访问的是 Throne 的入站端口（如 `2080`）**，由 **Throne → Settings → Inbound（入站设置）中的监听地址**（`127.0.0.1` 或 `0.0.0.0` / 开启 Allow LAN）决定外部设备能否连进来。
+2. `mihomo` JSON 中的 `"allow-lan": false`、`"bind-address": "127.0.0.1"` 和 `"socks-port": 10810` 控制的是 **“内部中转桥梁端口（10810）”**：只有本机运行的 `Throne / sing-box` 会去连这个 `10810` 端口。
+3. 把 `10810` 绑定在 `127.0.0.1`、关闭 `mihomo` 的 `allow-lan`，恰恰可以避免一个无认证的内部 SOCKS5 端口被暴露到局域网引发安全风险；局域网其他设备通过 Throne 的 Mixed 端口接入后，同样能通过本机回环转给 `mihomo` 正常上网。
+
+---
+
+## 四、已知限制与排错 FAQ
+
+1. **导入订阅里的 Clash YAML 格式 SSR/Juicity 节点没反应？**
+   * 目前仅在 `SubscriptionParser::link()` 实现了基于 URL Scheme 的 `ssr://` 和 `juicity://` 链接解析。若订阅返回的是 Clash YAML 且其中包含 `type: ssr` 或 `type: juicity`，当前仍会按不支持的 Clash 类型处理。如果服务端支持 base64 节点列表订阅（每行一个 `ssr://...` / `juicity://...`），即可直接识别导入。
+2. **启动提示 `Extra Core path is not set` 或文件不存在？**
+   * 请检查 **Settings → Core → Extra Core (Juicity / SSR)** 是否已正确选择对应的 `.exe` 文件，且文件名没有多出额外的压缩包后缀或路径被移动。
+3. **启动后 `mihomo` 报错端口被占用，或与旧 Clash 配置冲突？**
+   * 可在 **Settings → Core** 将 `Local SOCKS Port` 从默认 `10810` 改为其他未占用端口（如 `10812`），新导入的节点会自动使用新端口；已存在的旧节点可双击编辑修改 `Socks port` 后点 OK（保存时会自动同步 JSON 里的 `socks-port`）。
+   * 若本机 `%USERPROFILE%\.config\mihomo` 目录曾存放过其他规则/缓存导致异常，可在节点编辑界面的 `Args` 字段补充 `-d %s_dir` 或指定一个空目录（一般极少需要）。
+4. **开启 TUN 模式后出现断网或外部 exe 一直重连？**
+   * 确保在 `Settings → Core` 填写的是最终真实的 `.exe` 路径而不是快捷方式 `.lnk`。Throne 通过配置中的 `ResolvedExtraCorePath()` 注入 `process_path` 直连防回环规则。
+5. **点右键测试一直显示失败/超时，但实际能上外网？**
+   * 检查是否先**启动**了该 `Extra Core` 节点；启动后等待几秒钟让外部内核完成握手，再右键点 `URL test` / `Speed test`。如果节点本身不支持测试 URL（默认探测地址被墙或服务器本身已失效），也会返回超时错误。
+
+---
+
+## 五、开发文档（改动清单与架构说明）
 
 ### 1. 修改与新增文件总览
 
 | 模块 | 文件 | 修改内容 |
 | :--- | :--- | :--- |
-| 节点顺序数据层 | `include/database/entities/Group.h`<br>`src/database/entities/Group.cpp` | 新增 `Group::SaveCurrentOrder()`，将 `DisplayedProfiles()` 固化到 `custom_order` 与 `profiles`，清零 `sort`。 |
-| 表格左上角交互 | `include/ui/utils/ProfilesTableView.h`<br>`src/ui/utils/ProfilesTableView.cpp` | 在构造函数中查找 `QAbstractButton`（`QTableCornerButton`），断开默认 `selectAll()`，转发 `cornerClicked` 和 `cornerContextMenuRequested` 信号。 |
-| 主窗口交互与菜单 | `include/ui/mainwindow.h`<br>`src/ui/mainWindow/mainwindow_view.cpp`<br>`src/ui/mainWindow/mainwindow_setup.cpp`<br>`include/ui/mainwindow.ui` | 新增 `MainWindow::saveCurrentOrder()`；连接左上角点击（恢复顺序）与右键菜单（恢复/保存/全选）；列头右键菜单增加 `Save current order`；`menu_server` 在 `menu_delete` 下方直接添加 `actionUrl_Test_Selected` 与 `actionSpeedtest_Selected`。 |
-| Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 检测内容以 `{` 或 `[` 开头时生成 `.json` 临时配置文件（否则为 `.conf`）；参数替换同时支持 `%s` 与 `%config%`。 |
-| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"juicity"` / `"ssr"`）、`server` / `server_port` 持久化与 `DisplayAddress()`、`ExportIdentity()`、`ResolvedExtraCorePath()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseSsrLink()`。对有 preset 但未设路径的情况在导入校验时降级为 `Warning` 以便先导入后配置。 |
-| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前校验 `ResolvedExtraCorePath()` 是否存在，并对参数与配置执行占位符展开；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://` 与 `ssr://` 解析分支。 |
-| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | `Settings` 增加 `extra_core_juicity_path`、`extra_core_ssr_path`（用于 `mihomo`）、`extra_core_socks_port`（带端口冲突校验）；`EditExtraCore` 增加 `JSON Editor` 按钮、全局核心路径提示、保存 SSR 预设时自动同步 `socks-port`/`bind-address`，并在有 preset 时允许留空覆盖路径。 |
-| 多语言翻译 | `res/translations/zh_CN.ts`<br>`res/translations/ru_RU.ts`<br>`res/translations/fa_IR.ts` | 补齐所有新增 UI 与校验文案翻译，确保 CI `check_translations.py` 检查通过。 |
-| CI 自动构建 | `.github/workflows/custom-windows-build.yml` | 新增面向本分支的 Windows x64 自动构建与打包工作流（保留上游 `build.yml` 不变）。 |
+| 节点顺序数据层 | `include/database/entities/Group.h`<br>`src/database/entities/Group.cpp` | 新增 `Group::SaveCurrentOrder()`，将 `DisplayedProfiles()` 固化到 `custom_order` 与 `profiles` 并清零 `sort`。 |
+| 表格左上角交互 | `include/ui/utils/ProfilesTableView.h`<br>`src/ui/utils/ProfilesTableView.cpp` | 查找表格内置 `QAbstractButton`（`QTableCornerButton`），断开默认 `selectAll()`，转发 `cornerClicked` 与 `cornerContextMenuRequested`。 |
+| 主窗口交互与菜单 | `include/ui/mainwindow.h`<br>`src/ui/mainWindow/mainwindow_view.cpp`<br>`src/ui/mainWindow/mainwindow_setup.cpp`<br>`include/ui/mainwindow.ui` | 新增 `MainWindow::saveCurrentOrder()`；绑定左上角左键（恢复顺序）与右键菜单（恢复/保存/全选）；列头菜单新增保存入口；`menu_server` 在 `menu_delete` 下方直接加入分隔线、`actionUrl_Test_Selected` 与 `actionSpeedtest_Selected`。 |
+| Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 在配置内容去除空白后以 `{` 或 `[` 开头时使用 `.json` 后缀生成临时文件（适配 `mihomo` 与 `juicity-client`）；参数展开同时支持 `%s` 与 `%config%`。 |
+| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"juicity"` / `"ssr"`）、`server` / `server_port` 字段及 `DisplayAddress()`、`DisplayType()`、`ExportIdentity()`、`ResolvedExtraCorePath()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseSsrLink()`。针对存在 preset 但全局路径暂未设置的情况，导入校验降级为 `Warning` 以便“先导入后配路径”。 |
+| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://` 与 `ssr://` 解析入口。 |
+| Route B 右键测试支持 | `src/engine/tests/TestRunner.cpp` | 新增 `testRunnerIsExtraCoreProfile()`；`runUrlProbe` 补充设置 `req.test_current = target.testCurrent`；在 `runLatencyGroup` 与 `runSpeedTests` 中对已启动的 `Extra Core` 节点复用 `testCurrent = true` 执行测延迟和测速并写回当前节点行列，未启动或非实时场景输出明确指引日志且避免误触 `auto_clear_unavailable`。 |
+| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | 设置增加 `extra_core_juicity_path`、`extra_core_ssr_path`、`extra_core_socks_port`（带端口冲突检查）；`EditExtraCore` 增加 `JSON Editor` 按钮、全局路径占位提示及保存 SSR 配置时同步更新 `socks-port` / `bind-address`。 |
+| 多语言翻译 | `res/translations/zh_CN.ts`<br>`res/translations/ru_RU.ts`<br>`res/translations/fa_IR.ts` | 补充全部新增 UI 字符串与 `MainWindow` / `DialogBasicSettings` / `Validation` 翻译词条。 |
+| CI 自动构建 | `.github/workflows/custom-windows-build.yml` | 新增面向当前分支的 Windows x64 构建流程（含 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64`）。 |
 
-### 2. 边界与规范说明
-* **Engine / UI 分层边界（`cmake/EngineBoundary.cmake`）**：所有新增在 `configs/` 和 `database/` 下的代码均未引入任何 `QtWidgets` / `QtGui` / `MainWindow` 依赖，通过 `QObject::tr` 与 `QCoreApplication::translate("Validation", ...)` 输出文本。
-* **数据库兼容性**：仅通过 `SettingsSchema` 增量新增 3 个设置项，未修改 SQLite 表结构，也未新增不兼容的 profile `type`（复用了原生 `extracore`），可安全在官方版与定制版之间保留配置。
+### 2. 分层边界与数据兼容性
+* **Engine / UI 分层（`cmake/EngineBoundary.cmake`）**：所有位于 `src/engine/`、`src/configs/`、`src/database/` 的新增或修改代码严格遵守无 UI 头文件/符号隔离边界，不直接引用 `QtWidgets`、`QtGui` 或 `MainWindow`，文本翻译使用 `MainWindowTr`、`BasicSettingsTr` 与 `QCoreApplication::translate("Validation", ...)`。
+* **数据库向后兼容**：配置仅通过 `SettingsSchema` 增量新增了 3 个键，节点复用原生 `"extracore"` 类型及既有字段，未破坏官方版数据库 Schema，可在定制版与原版之间无损切换或保留数据。
 
 ---
 
-## 四、后续如何跟踪上游维护与更新
+## 六、如何跟踪上游仓库持续维护
 
-假设你当前仓库 `origin` 指向你自己的 fork（`https://github.com/bupt-backup-lab/Throne`），上游原仓库为 `throneproj/Throne`：
+假设你的仓库 `origin` 指向你的 fork（`https://github.com/bupt-backup-lab/Throne`），上游原仓库为 `https://github.com/throneproj/Throne`：
 
-### 1. 首次添加上游远程仓库
+### 1. 首次添加上游源
 ```bash
 git remote add upstream https://github.com/throneproj/Throne.git
 git fetch upstream
 ```
 
-### 2. 同步上游更新到本分支（推荐 `merge` 或 `rebase`）
+### 2. 日常同步上游更新（推荐 `rebase` 或 `merge`）
 ```bash
-# 确保工作区干净
 git checkout feat/order-menu-ssr-juicity
 git fetch upstream
 
-# 方式 A：Rebase（推荐，提交历史更干净，需要 force-with-lease 推送）
+# 方式 A：Rebase（提交历史更清晰，把你的定制提交置于上游最新代码之上）
 git rebase upstream/dev
 git push --force-with-lease origin feat/order-menu-ssr-juicity
 
-# 方式 B：Merge（不用强推，直接保留合并记录）
+# 方式 B：Merge（不改写提交历史，直接合入上游更新）
 git merge upstream/dev
 git push origin feat/order-menu-ssr-juicity
 ```
 
-### 3. 合并时最可能出现冲突的文件及处理要点
-由于我们的改动高度集中且未修改 `sing-box` 内核，绝大多数更新都能自动合并。若发生冲突，通常只涉及以下位置：
-1. `res/translations/*.ts`：上游改动翻译文件时容易在文件尾部冲突，遇到冲突时接受上游版本，然后把本分支新增的 `<context>` / `<message>` 词条补回即可（也可在本地或 CI 跑 `python3 script/check_translations.py` 校验是否缺漏）。
-2. `include/ui/mainwindow.ui` 或 `include/ui/setting/dialog_basic_settings.ui`：如果上游在 `menu_server` 或 `tab_core` 同一区域改了布局，按 XML 结构把 `actionUrl_Test_Selected`、`actionSpeedtest_Selected` 和 `extra_core_box` 保留即可。
-3. `CMakeLists.txt`：仅在 `extracore.h` 下方多了一行 `src/configs/outbounds/extracore.cpp`，冲突时保留两者即可。
+### 3. 冲突高发点与处理建议
+由于未修改 Go 核心测试通道、`libcore.proto` 和 `sing-box`，大多数上游版本都能无缝合入。若遇到冲突，通常仅集中在以下 3 类文件：
+1. `res/translations/*.ts`：优先接受上游（`--theirs`）翻译变动，再把本分支新增的词条补到各自 `<context>` 尾部，并使用 `python3 script/check_translations.py` 检查是否漏词条或有重复。
+2. `include/ui/mainwindow.ui` / `include/ui/setting/dialog_basic_settings.ui`：保留上游其它布局变更，在 XML 中保留 `actionUrl_Test_Selected`、`actionSpeedtest_Selected` 与 `extra_core_box` 块即可。
+3. `CMakeLists.txt`：保留 `src/configs/outbounds/extracore.cpp` 这一行。
+4. `src/engine/tests/TestRunner.cpp`：若上游重构了 `runLatencyGroup` 或 `runSpeedTests`，仅需在新循环体中重新接入 `testRunnerIsExtraCoreProfile` 的分流逻辑。
 
 ---
 
-## 五、如何打包与发布
+## 七、如何通过 GitHub Actions 自动打包与发布
 
-### 方式一：使用本分支自带的 GitHub Actions 自动构建（最省心）
-本分支新增了 `.github/workflows/custom-windows-build.yml`：
-1. **自动触发**：每次向 `feat/order-menu-ssr-juicity` 分支 `git push` 时，GitHub Actions 会自动执行：
-   * `lint`（Engine/UI 边界检查）
-   * `translations`（多语言覆盖检查）
+### 方式一：本分支自带的自动编译工作流（推荐）
+本分支自带 `.github/workflows/custom-windows-build.yml`：
+1. **自动触发**：每次向 `feat/order-menu-ssr-juicity` 分支执行 `git push` 时会自动运行：
+   * `lint`（CMake 架构边界与代码检查）
+   * `translations`（多语言 `.ts` 完整性校验）
    * `dashboard` + `build-go-windows` + `build-windows-amd64`
-2. **下载安装包**：
-   * 打开 GitHub 仓库的 **Actions → Custom Build (Windows x64)** → 进入最新完成的运行记录 → 在底部 **Artifacts** 中下载 `Throne-custom-windows-amd64`（内含可直接解压运行的 `Throne-*-windows-amd64.zip`）。
-3. **手动指定版本号构建**：
-   * 在 Actions 页面选择 **Custom Build (Windows x64)** → 点击 **Run workflow** → 填入自定义 `tag`（如 `1.4.5-custom.1`）即可。
+2. **获取成品包**：
+   * 进入 GitHub 仓库的 **Actions → Custom Build (Windows x64)** → 打开最近一次成功（绿色对勾）的运行记录 → 在页面底部的 **Artifacts** 下载 **`Throne-custom-windows-amd64`**（解压其中的 `Throne-*-windows-amd64.zip` 即可直接运行）。
+3. **手动指定版本号编译**：
+   * 在 **Custom Build (Windows x64)** 页面点击 **Run workflow**，填写自定义 `tag`（如 `1.4.5-custom.2`）即可。
 
-### 方式二：触发上游完整矩阵 Workflow 发布到 GitHub Releases
-如果你需要同时打包 Linux / macOS / 安装程序并发布到 GitHub Releases，可以直接手动触发原仓库自带的 `.github/workflows/build.yml`（`Throne build matrix`）：
-1. 确保 `CHANGELOG.md` 顶部包含你要发布的 tag 对应的说明章节（或 `publish` 留空仅生成 Artifacts）；
-2. 在 GitHub **Actions → Throne build matrix → Run workflow** 中填写 `tag`（如 `1.4.5-custom`），需要直接发布 Release 时将 `publish` 设为 `p`（Pre-release）或 `r`（Release）。
+### 方式二：手动触发原仓库多平台构建矩阵发布 Release
+如果需要同时构建 Linux / macOS / 安装器并自动创建 GitHub Release，可手动运行 `.github/workflows/build.yml`（`Throne build matrix`）：
+1. 确保 `CHANGELOG.md` 顶部存在对应版本号章节（如果只需 Artifacts 不发布 Release，可留空 `publish`）；
+2. 进入 **Actions → Throne build matrix → Run workflow**，填写 `tag`，按需选择 `publish`（`p` 为 Pre-release，`r` 为正式 Release）。
 
-### 方式三：Windows 本地手动编译打包（参考步骤）
-1. 准备环境：Visual Studio 2022（x64 MSVC）、CMake、Ninja、Go 1.27+、Qt 6.12.1、OpenSSL、7-Zip。
+### 方式三：Windows 本地手动编译（参考）
+1. 准备环境：Visual Studio 2022（x64 MSVC）、CMake、Ninja、Go 1.27+、Qt 6.12.1、OpenSSL、7-Zip；
 2. 编译 Go 核心：
    ```bash
    cd core
    go build -v -trimpath -ldflags "-w -s" -tags "with_clash_api,with_quic,with_wireguard,with_utls,with_dhcp,with_tailscale,with_openvpn,with_openconnect,badlinkname,tfogo_checklinkname0" -o ../deployment/ThroneCore.exe .
    ```
-3. 编译 C++ GUI：
+3. 编译 Qt 主程序：
    ```bash
    mkdir build && cd build
    curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
    cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo ..
    ninja
    ```
-4. 将 `build/Throne.exe` 与 `ThroneCore.exe`、Qt 运行库（`windeployqt`）及 `openssl` DLL 放入同一目录压缩即可使用。
+4. 将 `Throne.exe`、`ThroneCore.exe`、Qt 运行库（`windeployqt`）及 `openssl` DLL 打包即可。
