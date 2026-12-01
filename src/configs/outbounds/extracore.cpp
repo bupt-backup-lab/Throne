@@ -23,6 +23,12 @@ namespace Configs {
             const int port = dataManager->settingsRepo->extra_core_socks_port;
             return port > 0 && port <= 65535 ? port : 10810;
         }
+
+        QString quoteShlexArg(QString value) {
+            value.replace('\\', QStringLiteral("\\\\"));
+            value.replace('"', QStringLiteral("\\\""));
+            return QStringLiteral("\"") + value + QStringLiteral("\"");
+        }
     } // namespace
 
     bool extracore::ParseFromJson(const QJsonObject &object) {
@@ -36,6 +42,11 @@ namespace Configs {
         if (object.contains("extra_core_args")) extraCoreArgs = object["extra_core_args"].toString();
         if (object.contains("extra_core_conf")) extraCoreConf = object["extra_core_conf"].toString();
         if (object.contains("extra_core_preset")) extraCorePreset = object["extra_core_preset"].toString().trimmed();
+        if (object.contains("goflyway_key")) goflywayKey = object["goflyway_key"].toString();
+        if (object.contains("goflyway_mode")) {
+            const QString mode = object["goflyway_mode"].toString().trimmed().toLower();
+            goflywayMode = (mode == QLatin1String("cf")) ? QStringLiteral("cf") : QStringLiteral("http");
+        }
         if (object.contains("no_logs")) noLogs = object["no_logs"].toBool();
         return true;
     }
@@ -52,6 +63,10 @@ namespace Configs {
         object["extra_core_args"] = extraCoreArgs;
         object["extra_core_conf"] = extraCoreConf;
         if (!extraCorePreset.isEmpty()) object["extra_core_preset"] = extraCorePreset;
+        if (extraCorePreset == QLatin1String("goflyway") || !goflywayKey.isEmpty()) {
+            object["goflyway_key"] = goflywayKey;
+            object["goflyway_mode"] = (goflywayMode == QLatin1String("cf")) ? QStringLiteral("cf") : QStringLiteral("http");
+        }
         object["no_logs"] = noLogs;
         return object;
     }
@@ -62,8 +77,9 @@ namespace Configs {
     }
 
     QString extracore::DisplayType() {
-        if (extraCorePreset == QLatin1String("juicity")) return QObject::tr("Extra Core (Juicity)");
         if (extraCorePreset == QLatin1String("ssr")) return QObject::tr("Extra Core (SSR)");
+        if (extraCorePreset == QLatin1String("goflyway")) return QObject::tr("Extra Core (Goflyway)");
+        if (extraCorePreset == QLatin1String("juicity")) return QObject::tr("Extra Core (Juicity)");
         return QObject::tr("Extra Core");
     }
 
@@ -76,19 +92,32 @@ namespace Configs {
     QString extracore::ResolvedExtraCorePath() const {
         if (!extraCorePath.trimmed().isEmpty()) return extraCorePath.trimmed();
         if (dataManager == nullptr || dataManager->settingsRepo == nullptr) return {};
-        if (extraCorePreset == QLatin1String("juicity")) return dataManager->settingsRepo->extra_core_juicity_path.trimmed();
         if (extraCorePreset == QLatin1String("ssr")) return dataManager->settingsRepo->extra_core_ssr_path.trimmed();
+        if (extraCorePreset == QLatin1String("goflyway")) return dataManager->settingsRepo->extra_core_goflyway_path.trimmed();
+        if (extraCorePreset == QLatin1String("juicity")) return dataManager->settingsRepo->extra_core_juicity_path.trimmed();
         return {};
     }
 
     QString extracore::MissingCorePathError() const {
-        if (extraCorePreset == QLatin1String("juicity")) {
-            return QCoreApplication::translate("Validation", "Juicity core executable is not set. Set Juicity Core Path in Settings > Core, or set Core path in this profile.");
-        }
         if (extraCorePreset == QLatin1String("ssr")) {
             return QCoreApplication::translate("Validation", "SSR core executable is not set. Set SSR Core Path in Settings > Core, or set Core path in this profile.");
         }
+        if (extraCorePreset == QLatin1String("goflyway")) {
+            return QCoreApplication::translate("Validation", "Goflyway core executable is not set. Set Goflyway Core Path in Settings > Core, or set Core path in this profile.");
+        }
+        if (extraCorePreset == QLatin1String("juicity")) {
+            return QCoreApplication::translate("Validation", "Juicity core executable is not set. Set Juicity Core Path in Settings > Core, or set Core path in this profile.");
+        }
         return QCoreApplication::translate("Validation", "Extra core executable path is empty.");
+    }
+
+    QString extracore::BuildGoflywayArgs() const {
+        QString upstream = ::DisplayAddress(server.trimmed(), server_port);
+        if (goflywayMode == QLatin1String("cf")) upstream.prepend(QStringLiteral("cf://"));
+        return QStringLiteral("-up=%1 -k=%2 -l=%3")
+            .arg(quoteShlexArg(upstream),
+                 quoteShlexArg(goflywayKey),
+                 quoteShlexArg(QStringLiteral("%socks_addr%:%socks_port%")));
     }
 
     QString extracore::ExpandPlaceholders(QString text) const {
@@ -253,6 +282,11 @@ namespace Configs {
             } else {
                 issues << Validation::Issue{Validation::Severity::Warning, QStringLiteral("extra_core_path"), MissingCorePathError(), {}};
             }
+        }
+        if (extraCorePreset == QLatin1String("goflyway")) {
+            report("server", Validation::Host(server), server);
+            report("server_port", Validation::Port(QString::number(server_port)), QString::number(server_port));
+            report("goflyway_key", Validation::Required(goflywayKey));
         }
         report("extra_core_args", Checks::ExtraCoreArgs(extraCoreArgs));
         report("extra_core_conf", Checks::ExtraCoreConfigArg(extraCoreArgs, extraCoreConf));

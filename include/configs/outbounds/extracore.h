@@ -64,6 +64,8 @@ namespace Configs
         QString extraCoreArgs;
         QString extraCoreConf;
         QString extraCorePreset;
+        QString goflywayKey;
+        QString goflywayMode = QStringLiteral("http");
         bool noLogs = false;
 
         bool ParseFromJson(const QJsonObject &object) override;
@@ -84,6 +86,8 @@ namespace Configs
         [[nodiscard]] QString ResolvedExtraCorePath() const;
 
         [[nodiscard]] QString MissingCorePathError() const;
+
+        [[nodiscard]] QString BuildGoflywayArgs() const;
 
         [[nodiscard]] QString ExpandPlaceholders(QString text) const;
 

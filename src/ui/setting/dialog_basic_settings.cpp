@@ -434,8 +434,9 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     populateGeoAssetCombo(ui->xray_geoip_url, true, snapshot_.xray_geoip_url, snapshot_.xray_geoip_url_history);
     populateGeoAssetCombo(ui->xray_geosite_url, false, snapshot_.xray_geosite_url, snapshot_.xray_geosite_url_history);
 
-    ui->extra_core_juicity_path->setText(snapshot_.extra_core_juicity_path);
     ui->extra_core_ssr_path->setText(snapshot_.extra_core_ssr_path);
+    ui->extra_core_goflyway_path->setText(snapshot_.extra_core_goflyway_path);
+    ui->extra_core_juicity_path->setText(snapshot_.extra_core_juicity_path);
     const auto extraCoreSocksPortRange = basicSettingsRange(QStringLiteral("extra_core_socks_port"), {1, 65535});
     ui->extra_core_socks_port->setValidator(new QIntValidator(extraCoreSocksPortRange.min, extraCoreSocksPortRange.max, ui->extra_core_socks_port));
     ui->extra_core_socks_port->setText(Int2String(snapshot_.extra_core_socks_port));
@@ -447,8 +448,9 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
         }
         target->setText(f);
     };
-    connect(ui->extra_core_juicity_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_juicity_path); });
     connect(ui->extra_core_ssr_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_ssr_path); });
+    connect(ui->extra_core_goflyway_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_goflyway_path); });
+    connect(ui->extra_core_juicity_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_juicity_path); });
 
     ui->ntp_enable->setChecked(snapshot_.enable_ntp);
     ui->ntp_server->setEnabled(snapshot_.enable_ntp);
@@ -699,8 +701,9 @@ void DialogBasicSettings::accept() {
     proposed.xray_geoip_url = geoAssetUrl(ui->xray_geoip_url);
     proposed.xray_geosite_url = geoAssetUrl(ui->xray_geosite_url);
 
-    proposed.extra_core_juicity_path = ui->extra_core_juicity_path->text().trimmed();
     proposed.extra_core_ssr_path = ui->extra_core_ssr_path->text().trimmed();
+    proposed.extra_core_goflyway_path = ui->extra_core_goflyway_path->text().trimmed();
+    proposed.extra_core_juicity_path = ui->extra_core_juicity_path->text().trimmed();
     proposed.extra_core_socks_port = ui->extra_core_socks_port->text().trimmed().toInt();
 
     proposed.enable_ntp = ui->ntp_enable->isChecked();

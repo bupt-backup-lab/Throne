@@ -1498,8 +1498,8 @@ Included: %2</source>
         <translation>匹配这个正则表达式的日志行将会在到达日志前被丢弃。</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Juicity)</source>
-        <translation>额外核心 (SSR / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>额外核心 (SSR / Goflyway / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1532,6 +1532,14 @@ Included: %2</source>
     <message>
         <source>Extra Core SOCKS</source>
         <translation>额外核心 SOCKS</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>Goflyway 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>Goflyway 配置档使用的命令行 goflyway 可执行文件路径。</translation>
     </message>
 </context>
 <context>
@@ -2909,6 +2917,10 @@ Included: %2</source>
     <message>
         <source>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</source>
         <translation>XHTTP 额外设置使用 JSON 格式: 填充, 上传调优, 会话幺四号, xmux 和 downloadSettings。</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>额外核心 (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -6054,6 +6066,26 @@ Close without saving?</source>
     <message>
         <source>Using Settings &gt; Core: %1</source>
         <translation>使用 设置 &gt; 核心：%1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>服务器</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>协议</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -11845,6 +11877,10 @@ Throne 会在后台持续重试；重启 Throne 也会触发重试。</translati
         <source>Extra core executable does not exist: %1</source>
         <translation>额外核心可执行文件不存在：%1</translation>
     </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>额外核心 (Goflyway)</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -15666,6 +15702,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Extra core executable path is empty.</source>
         <translation>额外核心可执行文件路径为空。</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 Goflyway 核心可执行文件。请在 设置 &gt; 核心 中设置 Goflyway 核心路径，或在当前配置档中设置核心路径。</translation>
     </message>
 </context>
 <context>

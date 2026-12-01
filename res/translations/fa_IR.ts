@@ -1037,6 +1037,10 @@ Throne در پس‌زمینه دوباره تلاش می‌کند و راه‌ا
         <source>Extra core executable does not exist: %1</source>
         <translation>فایل اجرایی هسته اضافی وجود ندارد: %1</translation>
     </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>هسته اضافی (Goflyway)</translation>
+    </message>
 </context>
 <context>
     <name>DialogAbout</name>
@@ -1495,8 +1499,8 @@ Included: %2</source>
         <translation>خطوطی که با این عبارت باقاعده مطابقت دارند، پیش از رسیدن به لاگ حذف می‌شوند.</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Juicity)</source>
-        <translation>هسته اضافی (SSR / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>هسته اضافی (SSR / Goflyway / Juicity)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1529,6 +1533,14 @@ Included: %2</source>
     <message>
         <source>Extra Core SOCKS</source>
         <translation>SOCKS هسته اضافی</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>مسیر هسته Goflyway</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>مسیر فایل اجرایی کلاینت خط فرمان goflyway برای پروفایل‌های Goflyway.</translation>
     </message>
 </context>
 <context>
@@ -2252,6 +2264,10 @@ Included: %2</source>
     <message>
         <source>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</source>
         <translation>تنظیمات اضافی XHTTP به صورت JSON: padding، تنظیم آپلود، کلیدهای نشست، xmux و downloadSettings.</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>هسته اضافی (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -3372,6 +3388,26 @@ Close without saving?</source>
     <message>
         <source>Using Settings &gt; Core: %1</source>
         <translation>استفاده از تنظیمات &gt; هسته: %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>سرور</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>پورت</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>رمز عبور</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>پروتکل</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -6606,6 +6642,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Extra core executable path is empty.</source>
         <translation>مسیر فایل اجرایی هسته اضافی خالی است.</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته Goflyway تنظیم نشده است. مسیر هسته Goflyway را در تنظیمات &gt; هسته یا در این پروفایل مشخص کنید.</translation>
     </message>
 </context>
 <context>
