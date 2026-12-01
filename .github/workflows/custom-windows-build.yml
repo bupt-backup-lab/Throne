@@ -1,0 +1,206 @@
+name: Custom Build (Windows x64)
+
+on:
+  push:
+    branches:
+      - feat/order-menu-ssr-juicity
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional version label for artifact naming"
+        required: false
+        default: "custom"
+
+env:
+  GO_VERSION: "1.27.4"
+  PROTOC_VERSION: "36.2"
+
+jobs:
+  lint:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checking out sources
+        uses: actions/checkout@v7.0.1
+      - name: Checking the engine/UI boundary
+        run: cmake -DROOT=${{ github.workspace }} -P cmake/EngineBoundary.cmake
+
+  translations:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checking out sources
+        uses: actions/checkout@v7.0.1
+      - name: Install lupdate
+        uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: "6.12.1"
+          archives: qtbase qtdeclarative qttools icu
+          install-deps: false
+          cache: true
+          cache-key-prefix: QtCache-lupdate
+      - name: Checking translation coverage
+        run: python3 -I script/check_translations.py --lupdate "$QT_ROOT_DIR/bin/lupdate"
+
+  dashboard:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checking out the web dashboard
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: SagerNet/sing-box-dashboard
+          ref: gh-pages
+          path: dashboard
+      - name: Uploading Artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Dashboard-${{ github.sha }}
+          path: dashboard
+          if-no-files-found: error
+
+  build-go-windows:
+    permissions:
+      contents: read
+    runs-on: ubuntu-22.04
+    env:
+      DEST: ${{ github.workspace }}/deployment/windows-amd64
+    steps:
+      - name: Checking out sources
+        uses: actions/checkout@v7.0.1
+      - name: Cache Go build
+        id: cache-go
+        uses: actions/cache@v6.1.0
+        with:
+          path: artifacts.tgz
+          key: CustomGoCache-windows-amd64-${{ hashFiles('script/build_go.sh', 'core/**') }}-${{ env.GO_VERSION }}
+      - name: Install Golang
+        if: steps.cache-go.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            core/go.sum
+      - name: Install Protoc
+        if: steps.cache-go.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fLso "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$PROTOC_VERSION/protoc-$PROTOC_VERSION-linux-x86_64.zip"
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+      - name: Installing protoc-gen-go
+        if: steps.cache-go.outputs.cache-hit != 'true'
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+      - name: Build ThroneCore for windows/amd64
+        if: steps.cache-go.outputs.cache-hit != 'true'
+        shell: bash
+        run: GOOS=windows GOARCH=amd64 ./script/build_go.sh
+      - name: Tar files
+        if: steps.cache-go.outputs.cache-hit != 'true'
+        run: tar czf artifacts.tgz ./deployment
+      - name: Uploading Artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Throne-${{ github.sha }}-Common-windows-amd64
+          path: artifacts.tgz
+          compression-level: 0
+
+  build-windows-amd64:
+    permissions:
+      contents: read
+    needs:
+      - lint
+      - translations
+      - dashboard
+      - build-go-windows
+    runs-on: windows-2022
+    env:
+      QT_VERSION: "6.12.1"
+      DEST: ${{ github.workspace }}/deployment/windows-amd64
+      DEST_SUFFIX: windows-amd64
+      ARCH: x64
+      LAUNCHER_ARGS: "-DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache"
+      ARTIFACT_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Checking out sources
+        uses: actions/checkout@v7.0.1
+      - name: Downloading the web dashboard
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: Dashboard-${{ github.sha }}
+          path: res/dashboard
+      - name: Install MSVC compiler
+        shell: pwsh
+        env:
+          MSVC_ARCH: x64
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -prerelease -property installationPath
+          if (-not $vs) { throw 'Visual Studio not found' }
+          $bat = Join-Path $env:RUNNER_TEMP 'vcvars.cmd'
+          Set-Content -LiteralPath $bat -Encoding ascii -Value "@call `"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $env:MSVC_ARCH >nul && set"
+          $vars = & $bat
+          if (-not ($vars -ceq "VSCMD_ARG_TGT_ARCH=$env:MSVC_ARCH")) { throw "vcvarsall.bat $env:MSVC_ARCH did not set up the $env:MSVC_ARCH tools" }
+          $changed = foreach ($line in $vars) {
+            $name, $value = $line -split '=', 2
+            if ($null -ne $value -and $value -cne [Environment]::GetEnvironmentVariable($name)) { "$name=$value" }
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value $changed
+      - name: Setup compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2.24
+        with:
+          key: custom-windows-amd64-${{ env.QT_VERSION }}
+          variant: sccache
+          max-size: 500M
+      - name: Download Go Artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: Throne-${{ github.sha }}-Common-windows-amd64
+          path: download-artifact
+      - name: Windows - Cache Qt and OpenSSL
+        id: cache-winqt
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            qt.7z
+            openssl.7z
+          key: WinQt-${{ env.QT_VERSION }}-x64-1
+      - name: Windows - Download Qt and OpenSSL
+        shell: bash
+        if: steps.cache-winqt.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o qt.7z https://github.com/throneproj/buildqt/releases/download/Qt_${{ env.QT_VERSION }}/Qt_${{ env.QT_VERSION }}_x64.7z
+          curl -L -o openssl.7z https://github.com/throneproj/env_windows_legacy/releases/download/latest/openssl_x64.7z
+      - name: Windows - Build and Deploy
+        shell: bash
+        run: |
+          7z x qt.7z
+          7z x openssl.7z
+          export CMAKE_PREFIX_PATH=$PWD/Qt/lib/cmake
+          export OPENSSL_ROOT_DIR=$PWD/openssl
+          mkdir build
+          cd build
+          curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
+          cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $LAUNCHER_ARGS ..
+          ninja
+          cd ..
+          ./script/deploy_windows.sh
+      - name: Pack Portable Zip
+        shell: pwsh
+        run: |
+          $safeTag = ($env:ARTIFACT_TAG -replace '[^A-Za-z0-9._-]', '-')
+          New-Item -ItemType Directory -Force -Path "${env:GITHUB_WORKSPACE}\pack\Throne" | Out-Null
+          Copy-Item -Recurse -Force "${env:DEST}\*" "${env:GITHUB_WORKSPACE}\pack\Throne\"
+          $zipPath = "${env:GITHUB_WORKSPACE}\Throne-$safeTag-windows-amd64.zip"
+          7z a -tzip -mx=5 $zipPath "${env:GITHUB_WORKSPACE}\pack\Throne"
+      - name: Upload Windows Zip Artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Throne-custom-windows-amd64
+          path: Throne-*-windows-amd64.zip
+          if-no-files-found: error
+          compression-level: 0

@@ -321,8 +321,11 @@ namespace Configs {
         // Parts ticked for the last backup made; empty means all.
         QStringList backup_parts = {};
 
-        // Extra Core Paths
+        // Extra Core Paths & Presets
         QStringList extraCorePaths = {};
+        QString extra_core_juicity_path = "";
+        QString extra_core_ssr_path = "";
+        int extra_core_socks_port = 10810;
 
         // Last 5 custom entries per field.
         QStringList dial_bind_interface_history = {};

@@ -464,6 +464,8 @@ private:
 
     void restoreOriginalOrder();
 
+    void saveCurrentOrder();
+
     void refresh_proxy_list_impl(const QList<int> &ids = {}, bool mayNeedReset = false);
 
     void refresh_proxy_list_impl_refresh_data(const QList<int>& ids = {}, bool mayNeedReset = false);

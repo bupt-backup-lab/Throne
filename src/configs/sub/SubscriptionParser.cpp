@@ -5,6 +5,7 @@
 #include "include/configs/common/OutboundFactory.h"
 #include "include/configs/common/Protocols.h"
 #include "include/configs/common/utils.h"
+#include "include/configs/outbounds/extracore.h"
 #include "include/configs/common/xrayStreamSetting.h"
 #include "include/configs/sub/SubscriptionScan.hpp"
 #include "include/configs/sub/clash.hpp"
@@ -1205,6 +1206,19 @@ namespace Subscription {
             }
             if (scan::startsWithNoCase(line, "vpn://")) {
                 vpnLink(toQString(line), depth);
+                return;
+            }
+            if (scan::startsWithNoCase(line, "juicity://") || scan::startsWithNoCase(line, "ssr://")) {
+                const auto str = toQString(line);
+                auto ent = Configs::ProfilesRepo::NewProfile("extracore");
+                auto *extra = ent->ExtraCore();
+                Validation::Issues issues;
+                const bool parsed = extra != nullptr && scoped([&] {
+                    return scan::startsWithNoCase(line, "juicity://")
+                               ? extra->TryParseJuicityLink(str)
+                               : extra->TryParseSsrLink(str);
+                }, issues);
+                accept(ent, parsed, std::move(issues), [&] { return linkSource(str, ent->outbound.get()); });
                 return;
             }
 

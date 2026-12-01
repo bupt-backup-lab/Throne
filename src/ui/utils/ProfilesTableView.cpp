@@ -6,6 +6,7 @@
 #include "include/ui/utils/ServiceIcons.h"
 #include "include/ui/utils/ItemViewFit.h"
 #include "include/ui/setting/ThemeManager.hpp"
+#include <QAbstractButton>
 #include <QApplication>
 #include <QDragMoveEvent>
 #include <QHeaderView>
@@ -167,6 +168,17 @@ ProfilesTableView::ProfilesTableView(QWidget *parent)
     setVerticalHeader(m_verticalHeader);
     m_filterHeader = new ProfilesTableFilterHeader(this);
     setHorizontalHeader(m_filterHeader);
+
+    // Replace QTableView's default corner select-all action with order restore/save controls.
+    for (auto *btn : findChildren<QAbstractButton *>(QString(), Qt::FindDirectChildrenOnly)) {
+        disconnect(btn, &QAbstractButton::clicked, this, nullptr);
+        btn->setToolTip(tr("Click to restore saved order; right-click for order options"));
+        btn->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(btn, &QAbstractButton::clicked, this, &ProfilesTableView::cornerClicked);
+        connect(btn, &QWidget::customContextMenuRequested, this, [this, btn](const QPoint &pos) {
+            emit cornerContextMenuRequested(btn->mapToGlobal(pos));
+        });
+    }
 }
 
 void ProfilesTableView::setModel(QAbstractItemModel *model) {

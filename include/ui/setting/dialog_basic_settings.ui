@@ -1339,6 +1339,110 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="extra_core_box">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="title">
+          <string>Extra Core (Juicity / SSR)</string>
+         </property>
+         <layout class="QFormLayout" name="formLayout_extra_core">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_extra_core_juicity">
+            <property name="toolTip">
+             <string>Executable path for juicity-client used when importing juicity:// links.</string>
+            </property>
+            <property name="text">
+             <string>Juicity Core Path</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QWidget" name="extra_core_juicity_row" native="true">
+            <layout class="QHBoxLayout" name="extra_core_juicity_layout">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="extra_core_juicity_path"/>
+             </item>
+             <item>
+              <widget class="QPushButton" name="extra_core_juicity_browse">
+               <property name="text">
+                <string>Browse</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="label_extra_core_ssr">
+            <property name="toolTip">
+             <string>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</string>
+            </property>
+            <property name="text">
+             <string>SSR Core Path</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QWidget" name="extra_core_ssr_row" native="true">
+            <layout class="QHBoxLayout" name="extra_core_ssr_layout">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="extra_core_ssr_path"/>
+             </item>
+             <item>
+              <widget class="QPushButton" name="extra_core_ssr_browse">
+               <property name="text">
+                <string>Browse</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="label_extra_core_socks_port">
+            <property name="toolTip">
+             <string>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</string>
+            </property>
+            <property name="text">
+             <string>Local SOCKS Port</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLineEdit" name="extra_core_socks_port"/>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_core">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>

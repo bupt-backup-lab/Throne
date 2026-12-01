@@ -665,6 +665,7 @@ set(PROJECT_SOURCES
         include/ui/stats/dialog_auto_selector.h
         src/ui/stats/dialog_auto_selector.cpp
         include/configs/outbounds/extracore.h
+        src/configs/outbounds/extracore.cpp
         include/ui/profile/edit_advanced.h
         src/ui/profile/edit_advanced.cpp
         include/ui/profile/edit_advanced.ui

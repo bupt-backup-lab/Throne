@@ -387,6 +387,14 @@ namespace Configs
         custom_order = std::move(restored);
     }
 
+    void Group::SaveCurrentOrder() {
+        QMutexLocker locker(&mutex);
+        QList<int> order = DisplayedProfiles();
+        sort = {};
+        profiles = order;
+        custom_order = std::move(order);
+    }
+
     bool Group::SortProfiles(GroupSortAction action) {
         SetSort(action);
         return Resort();

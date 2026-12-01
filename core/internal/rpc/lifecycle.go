@@ -61,6 +61,10 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 				return
 			}
 			for idx, arg := range args {
+				if strings.Contains(arg, "%config%") {
+					args[idx] = strings.ReplaceAll(arg, "%config%", extraConfPath)
+					break
+				}
 				if strings.Contains(arg, "%s") {
 					args[idx] = fmt.Sprintf(arg, extraConfPath)
 					break

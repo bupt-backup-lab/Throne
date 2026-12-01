@@ -421,10 +421,20 @@ namespace Configs {
                 ctx.error = "failed to cast to extracore, type is: " + extraCoreEnt->type;
                 return;
             }
+            const auto resolvedPath = outbound->ResolvedExtraCorePath();
+            if (resolvedPath.isEmpty()) {
+                ctx.error = outbound->MissingCorePathError();
+                return;
+            }
+            const QFileInfo coreInfo(resolvedPath);
+            if (!coreInfo.exists() || !coreInfo.isFile()) {
+                ctx.error = QObject::tr("Extra core executable does not exist: %1").arg(resolvedPath);
+                return;
+            }
             auto &extraCoreData = *ctx.result->extraCoreData;
-            extraCoreData.path = QFileInfo(outbound->extraCorePath).canonicalFilePath();
-            extraCoreData.args = outbound->extraCoreArgs;
-            extraCoreData.config = outbound->extraCoreConf;
+            extraCoreData.path = coreInfo.canonicalFilePath();
+            extraCoreData.args = outbound->ExpandPlaceholders(outbound->extraCoreArgs);
+            extraCoreData.config = outbound->ExpandPlaceholders(outbound->extraCoreConf);
             extraCoreData.noLog = outbound->noLogs;
         }
 

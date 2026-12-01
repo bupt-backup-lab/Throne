@@ -1533,6 +1533,42 @@ Throne will restart to complete the restore.</source>
         <source>Log lines matching this regular expression are dropped before they reach the log.</source>
         <translation>Строки, совпадающие с этим регулярным выражением, отбрасываются до попадания в журнал.</translation>
     </message>
+    <message>
+        <source>Extra Core (Juicity / SSR)</source>
+        <translation>Дополнительное ядро (Juicity / SSR)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>Путь к ядру Juicity</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>Путь к исполняемому файлу juicity-client для импорта ссылок juicity://.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Обзор</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>Путь к ядру SSR</translation>
+    </message>
+    <message>
+        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
+        <translation>Путь к внешнему клиенту SSR (например, ssr-local) для импорта ссылок ssr://.</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>Локальный порт SOCKS</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</source>
+        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок juicity:// или ssr://.</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>SOCKS дополнительного ядра</translation>
+    </message>
 </context>
 <context>
     <name>DialogEditGroup</name>
@@ -6089,6 +6125,18 @@ Close without saving?</source>
         <source>No logs</source>
         <translation>Без логов</translation>
     </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>Редактор JSON</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>Укажите в Настройки &gt; Ядро или выберите файл здесь</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>Из Настройки &gt; Ядро: %1</translation>
+    </message>
 </context>
 <context>
     <name>EditHttp</name>
@@ -9978,6 +10026,18 @@ Error: %2</source>
             <numerusform>%n профилей не удалось протестировать: сеть была недоступна.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Saved current order for group &quot;%1&quot;.</source>
+        <translation>Текущий порядок сохранён для группы «%1».</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>Восстановить сохранённый порядок</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>Сохранить текущий порядок</translation>
+    </message>
 </context>
 <context>
     <name>OtpItem</name>
@@ -11837,6 +11897,18 @@ Throne продолжает попытки в фоне; перезапуск Thr
     <message>
         <source>Extra Core</source>
         <translation>Доп. ядро</translation>
+    </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>Дополнительное ядро (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>Дополнительное ядро (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>Исполняемый файл дополнительного ядра не найден: %1</translation>
     </message>
 </context>
 <context>
@@ -15741,6 +15813,18 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Must be a string.</source>
         <translation>Должно быть строкой.</translation>
     </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не задан исполняемый файл Juicity. Укажите путь к ядру Juicity в Настройки &gt; Ядро или в профиле.</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не задан исполняемый файл SSR. Укажите путь к ядру SSR в Настройки &gt; Ядро или в профиле.</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>Путь к исполняемому файлу дополнительного ядра пуст.</translation>
+    </message>
 </context>
 <context>
     <name>Sys::CoreElevation</name>
@@ -17450,6 +17534,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Disable</source>
         <translation>Отключить</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>Нажмите, чтобы восстановить сохранённый порядок; ПКМ — параметры порядка</translation>
     </message>
 </context>
 </TS>

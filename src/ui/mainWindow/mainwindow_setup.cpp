@@ -458,6 +458,22 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             move();
         });
     };
+    connect(ui->profilesTableView, &ProfilesTableView::cornerClicked, this, [this] {
+        restoreOriginalOrder();
+    });
+    connect(ui->profilesTableView, &ProfilesTableView::cornerContextMenuRequested, this, [this](const QPoint &globalPos) {
+        const auto group = Configs::dataManager->groupsRepo->CurrentGroup();
+        if (group == nullptr) return;
+        QMenu menu(this);
+        auto *restoreAct = menu.addAction(tr("Restore saved order"));
+        auto *saveAct = menu.addAction(tr("Save current order"));
+        menu.addSeparator();
+        auto *selectAllAct = menu.addAction(tr("Select all"));
+        auto *chosen = menu.exec(globalPos);
+        if (chosen == restoreAct) restoreOriginalOrder();
+        else if (chosen == saveAct) saveCurrentOrder();
+        else if (chosen == selectAllAct) ui->profilesTableView->selectAll();
+    });
     connect(ui->profilesTableView->horizontalHeader(), &QHeaderView::sectionClicked, this, [this](int logicalIndex) {
         const auto group = Configs::dataManager->groupsRepo->CurrentGroup();
         const auto method = ProfilesTableModel::sortOfColumn(logicalIndex);
@@ -524,6 +540,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
                 clearResults->setEnabled(!tests()->isRunning());
             }
             if (!menu.isEmpty()) menu.addSeparator();
+            QAction *saveOrder = menu.addAction(tr("Save current order"));
             QAction *restoreOrder = group->KeepsSorted() ? menu.addAction(tr("Restore original order")) : nullptr;
             menu.addAction(ui->actionRefresh_Column_Widths);
             auto *reorderColumns = menu.addAction(tr("Reorder columns"));
@@ -574,6 +591,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             if (chosen == reorderColumns) {
                 editProfileColumnOrder();
+                return nullptr;
+            }
+            if (chosen == saveOrder) {
+                saveCurrentOrder();
                 return nullptr;
             }
             if (chosen == restoreOrder) {
