@@ -190,6 +190,9 @@ namespace Configs
         // Stops sorting and goes back to the arrangement saved when the sort started; import order without one.
         void RestoreOriginalOrder();
 
+        // Commits the current displayed row order as the saved custom arrangement and stops any active sort.
+        void SaveCurrentOrder();
+
         // The sorts below load profiles, so call them off the UI thread. Each is true when the order moved.
 
         // Sorts by `action` and keeps the group sorted that way.

@@ -1497,6 +1497,42 @@ Included: %2</source>
         <source>Log lines matching this regular expression are dropped before they reach the log.</source>
         <translation>匹配这个正则表达式的日志行将会在到达日志前被丢弃。</translation>
     </message>
+    <message>
+        <source>Extra Core (Juicity / SSR)</source>
+        <translation>额外核心 (Juicity / SSR)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>Juicity 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>导入 juicity:// 链接时使用的 juicity-client 可执行文件路径。</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>浏览</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>SSR 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
+        <translation>导入 ssr:// 链接时使用的外部 SSR 客户端（如 ssr-local）可执行文件路径。</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>本地 SOCKS 端口</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</source>
+        <translation>导入 juicity:// 或 ssr:// 链接时默认使用的本地 SOCKS5 端口。</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>额外核心 SOCKS</translation>
+    </message>
 </context>
 <context>
     <name>DialogEditGroup</name>
@@ -6007,6 +6043,18 @@ Close without saving?</source>
         <source>No logs</source>
         <translation>无日志</translation>
     </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>JSON 编辑器</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>在 设置 &gt; 核心 中配置，或在此选择文件</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>使用 设置 &gt; 核心：%1</translation>
+    </message>
 </context>
 <context>
     <name>EditHttp</name>
@@ -9854,6 +9902,18 @@ Error: %2</source>
             <numerusform>%n 个配置档因网络不可用而未能测试。</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Saved current order for group &quot;%1&quot;.</source>
+        <translation>已保存分组“%1”的当前顺序。</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>恢复已保存顺序</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>保存当前顺序</translation>
+    </message>
 </context>
 <context>
     <name>MuxSettingsWidget</name>
@@ -11760,6 +11820,18 @@ Throne 会在后台持续重试；重启 Throne 也会触发重试。</translati
     <message>
         <source>Extra Core</source>
         <translation>额外核心</translation>
+    </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>额外核心 (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>额外核心 (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>额外核心可执行文件不存在：%1</translation>
     </message>
 </context>
 <context>
@@ -15571,6 +15643,18 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Must be a string.</source>
         <translation>必须是一个字符串。</translation>
     </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 Juicity 核心可执行文件。请在 设置 &gt; 核心 中设置 Juicity 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 SSR 核心可执行文件。请在 设置 &gt; 核心 中设置 SSR 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>额外核心可执行文件路径为空。</translation>
+    </message>
 </context>
 <context>
     <name>XrayMuxSettingsWidget</name>
@@ -17256,6 +17340,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>unsupported protocol version</source>
         <translation>不支持的协议版本</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>点击恢复已保存的顺序；右键点击查看更多顺序选项</translation>
     </message>
 </context>
 </TS>

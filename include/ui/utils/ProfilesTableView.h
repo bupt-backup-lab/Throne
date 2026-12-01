@@ -17,6 +17,10 @@ public:
 
     int firstVisibleRow();
 
+signals:
+    void cornerClicked();
+    void cornerContextMenuRequested(const QPoint &globalPos);
+
 protected:
     void startDrag(Qt::DropActions supportedActions) override;
     void dragEnterEvent(QDragEnterEvent *event) override;

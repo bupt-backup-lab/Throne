@@ -91,7 +91,11 @@ func (p *Process) cleanup() {
 
 // Returns (configPath, cleanupPath): what the extra process reads, and what Process must remove afterwards.
 func CreateExtraConfig(content string) (string, string, error) {
-	f, cleanupPath, err := createSecureConfigFile()
+	suffix := ".conf"
+	if trimmed := strings.TrimSpace(content); strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+		suffix = ".json"
+	}
+	f, cleanupPath, err := createSecureConfigFile(suffix)
 	if err != nil {
 		return "", "", err
 	}

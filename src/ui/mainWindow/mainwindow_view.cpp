@@ -622,6 +622,15 @@ void MainWindow::restoreOriginalOrder() {
     refresh_proxy_list({}, true);
 }
 
+void MainWindow::saveCurrentOrder() {
+    const auto group = Configs::dataManager->groupsRepo->CurrentGroup();
+    if (group == nullptr) return;
+    group->SaveCurrentOrder();
+    Configs::dataManager->groupsRepo->Save(group);
+    refresh_proxy_list({}, true);
+    MW_show_log(tr("Saved current order for group \"%1\".").arg(group->name));
+}
+
 void MainWindow::refresh_proxy_list_impl_refresh_data(const QList<int>& ids, bool mayNeedReset) {
     const auto currentGroup = Configs::dataManager->groupsRepo->CurrentGroup();
     if (currentGroup == nullptr) return;

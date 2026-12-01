@@ -1025,6 +1025,18 @@ Throne در پس‌زمینه دوباره تلاش می‌کند و راه‌ا
         <source>Settings</source>
         <translation>تنظیمات</translation>
     </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>هسته اضافی (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>هسته اضافی (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>فایل اجرایی هسته اضافی وجود ندارد: %1</translation>
+    </message>
 </context>
 <context>
     <name>DialogAbout</name>
@@ -1481,6 +1493,42 @@ Included: %2</source>
     <message>
         <source>Log lines matching this regular expression are dropped before they reach the log.</source>
         <translation>خطوطی که با این عبارت باقاعده مطابقت دارند، پیش از رسیدن به لاگ حذف می‌شوند.</translation>
+    </message>
+    <message>
+        <source>Extra Core (Juicity / SSR)</source>
+        <translation>هسته اضافی (Juicity / SSR)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>مسیر هسته Juicity</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>مسیر فایل اجرایی juicity-client برای وارد کردن پیوندهای juicity://.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>مرور</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>مسیر هسته SSR</translation>
+    </message>
+    <message>
+        <source>Executable path for an external SSR client (e.g. ssr-local) used when importing ssr:// links.</source>
+        <translation>مسیر کلاینت خارجی SSR (مانند ssr-local) برای وارد کردن پیوندهای ssr://.</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>پورت محلی SOCKS</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</source>
+        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای juicity:// یا ssr://.</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>SOCKS هسته اضافی</translation>
     </message>
 </context>
 <context>
@@ -3313,6 +3361,18 @@ Close without saving?</source>
         <source>No logs</source>
         <translation>بدون گزارش</translation>
     </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>ویرایشگر JSON</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>در تنظیمات &gt; هسته تنظیم کنید یا فایل را اینجا انتخاب کنید</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>استفاده از تنظیمات &gt; هسته: %1</translation>
+    </message>
 </context>
 <context>
     <name>EditHttp</name>
@@ -4885,6 +4945,18 @@ Error: %2</source>
         <translation>
             <numerusform>%n نمایه به دلیل در دسترس نبودن شبکه تست نشد.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Saved current order for group &quot;%1&quot;.</source>
+        <translation>ترتیب فعلی برای گروه «%1» ذخیره شد.</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>بازگردانی ترتیب ذخیره‌شده</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>ذخیره ترتیب فعلی</translation>
     </message>
 </context>
 <context>
@@ -6510,6 +6582,18 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unknown rule-set. Use a built-in name such as geosite-google, or an http(s) URL of a .srs or .json rule-set file.</source>
         <translation>مجموعه قوانین ناشناخته است. از یک نام داخلی مانند geosite-google یا نشانی http(s) یک فایل مجموعه قوانین .srs یا .json استفاده کنید.</translation>
+    </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته Juicity تنظیم نشده است. مسیر هسته Juicity را در تنظیمات &gt; هسته یا در پروفایل تنظیم کنید.</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته SSR تنظیم نشده است. مسیر هسته SSR را در تنظیمات &gt; هسته یا در پروفایل تنظیم کنید.</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>مسیر فایل اجرایی هسته اضافی خالی است.</translation>
     </message>
 </context>
 <context>
@@ -8479,6 +8563,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Select profile</source>
         <translation>انتخاب نمایه</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>برای بازگردانی ترتیب ذخیره‌شده کلیک کنید؛ برای گزینه‌های ترتیب کلیک راست کنید</translation>
     </message>
 </context>
 </TS>

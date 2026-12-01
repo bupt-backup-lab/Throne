@@ -154,11 +154,35 @@
           <widget class="QPlainTextEdit" name="config"/>
          </item>
          <item row="0" column="1">
-          <widget class="QCheckBox" name="no_logs">
-           <property name="text">
-            <string>No logs</string>
-           </property>
-          </widget>
+          <layout class="QHBoxLayout" name="horizontalLayout_no_logs_json">
+           <item>
+            <widget class="QCheckBox" name="no_logs">
+             <property name="text">
+              <string>No logs</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_extra_json">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="as_json">
+             <property name="text">
+              <string>JSON Editor</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </item>
         </layout>
        </widget>

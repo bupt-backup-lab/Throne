@@ -5,6 +5,7 @@
 #include "include/ui/setting/ThemeManager.hpp"
 #include "include/ui/setting/Icon.hpp"
 #include "include/ui/utils/GuiUtils.hpp"
+#include "include/ui/utils/NativeFileDialog.h"
 #include "include/global/Configs.hpp"
 #include "include/global/DeviceDetailsHelper.hpp"
 #include "include/global/ExitLookup.hpp"
@@ -433,6 +434,22 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     populateGeoAssetCombo(ui->xray_geoip_url, true, snapshot_.xray_geoip_url, snapshot_.xray_geoip_url_history);
     populateGeoAssetCombo(ui->xray_geosite_url, false, snapshot_.xray_geosite_url, snapshot_.xray_geosite_url_history);
 
+    ui->extra_core_juicity_path->setText(snapshot_.extra_core_juicity_path);
+    ui->extra_core_ssr_path->setText(snapshot_.extra_core_ssr_path);
+    const auto extraCoreSocksPortRange = basicSettingsRange(QStringLiteral("extra_core_socks_port"), {1, 65535});
+    ui->extra_core_socks_port->setValidator(new QIntValidator(extraCoreSocksPortRange.min, extraCoreSocksPortRange.max, ui->extra_core_socks_port));
+    ui->extra_core_socks_port->setText(Int2String(snapshot_.extra_core_socks_port));
+    const auto pickExtraCoreExe = [this](QLineEdit *target) {
+        auto f = NativeFileDialog::getOpenFileName();
+        if (f.isEmpty()) return;
+        if (!QDir::current().relativeFilePath(f).startsWith("../../")) {
+            f = QDir::current().relativeFilePath(f);
+        }
+        target->setText(f);
+    };
+    connect(ui->extra_core_juicity_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_juicity_path); });
+    connect(ui->extra_core_ssr_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_ssr_path); });
+
     ui->ntp_enable->setChecked(snapshot_.enable_ntp);
     ui->ntp_server->setEnabled(snapshot_.enable_ntp);
     ui->ntp_port->setEnabled(snapshot_.enable_ntp);
@@ -506,6 +523,7 @@ void DialogBasicSettings::bindValidation() {
         {ui->inbound_socks_port, tr("Mixed inbound"),
          [this] { return !ui->disable_mixed_inbound->isChecked() && !ui->random_listen_port->isChecked(); }},
         {ui->dns_in_port, tr("DNS server"), [] { return true; }},
+        {ui->extra_core_socks_port, tr("Extra Core SOCKS"), [] { return true; }},
     };
     for (qsizetype i = 0; i < ports.size(); ++i) {
         for (qsizetype j = i + 1; j < ports.size(); ++j) {
@@ -551,6 +569,10 @@ void DialogBasicSettings::bindValidation() {
 
     const auto dnsInPort = basicSettingsRange(QStringLiteral("core_dns_in_port"), {1, 65535});
     form->bind(ui->dns_in_port, Rules::AllOf({Rules::Port(), Rules::Int(dnsInPort.min, dnsInPort.max, Empty::Required)}));
+
+    const auto extraCoreSocksPort = basicSettingsRange(QStringLiteral("extra_core_socks_port"), {1, 65535});
+    form->bind(ui->extra_core_socks_port, Rules::AllOf({Rules::Port(), Rules::Int(extraCoreSocksPort.min, extraCoreSocksPort.max, Empty::Required)}))
+        .label(ui->label_extra_core_socks_port->text());
 
     form->bind(ui->ntp_server, Rules::Host(Empty::Allowed)).label(tr("NTP server"));
     // The core turns port 0 into 123.
@@ -676,6 +698,10 @@ void DialogBasicSettings::accept() {
     };
     proposed.xray_geoip_url = geoAssetUrl(ui->xray_geoip_url);
     proposed.xray_geosite_url = geoAssetUrl(ui->xray_geosite_url);
+
+    proposed.extra_core_juicity_path = ui->extra_core_juicity_path->text().trimmed();
+    proposed.extra_core_ssr_path = ui->extra_core_ssr_path->text().trimmed();
+    proposed.extra_core_socks_port = ui->extra_core_socks_port->text().trimmed().toInt();
 
     proposed.enable_ntp = ui->ntp_enable->isChecked();
     proposed.ntp_server_address = ui->ntp_server->text().trimmed();
