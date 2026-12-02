@@ -1,8 +1,8 @@
 # Throne 定制分支说明（使用指南 · 工作原理 · 开发文档 · 上游同步维护）
 
-对应分支：`feat/order-menu-ssr-juicity`
+对应分支：`feat/custom-features`（基于最新 `dev` 分支 `e554f468`）
 
-本分支在原版 Throne 基础上新增了三项实用功能，全部采用**最小侵入式设计**——不修改 `sing-box` / `xray-core` 协议栈，也不改动 `libcore.proto` RPC 协议——在满足日常使用的同时，最大化降低后续同步上游代码时的合并冲突成本。
+本分支在原版最新 `dev` 代码基础上重新集成了全部定制功能，并保留上游最新特性（包括**允许将节点直接复制/粘贴/导入/移动到订阅分组**）。定制部分全部采用**最小侵入式设计**——不修改 `sing-box` / `xray-core` 协议栈，也不改动 `libcore.proto` RPC 协议——在满足日常使用的同时，最大化降低后续同步上游代码时的合并冲突成本。
 
 ---
 
@@ -10,7 +10,8 @@
 - [一、功能清单与使用说明](#一功能清单与使用说明)
   - [1. 节点列表左上角恢复顺序 + 保存当前顺序](#1-节点列表左上角恢复顺序--保存当前顺序)
   - [2. 右键一级菜单 Delete 下方新增测速与延迟测试](#2-右键一级菜单-delete-下方新增测速与延迟测试)
-  - [3. 直接复制 ssr:// 和 juicity:// 链接导入与使用](#3-直接复制-ssr-和-juicity-链接导入与使用)
+  - [3. 支持 SSR / Goflyway / Juicity（通过 Extra Core）](#3-支持-ssr--goflyway--juicity通过-extra-core)
+  - [4. 直接复制 / 导入 / 移动节点到订阅分组](#4-直接复制--导入--移动节点到订阅分组)
 - [二、SSR / Juicity 节点测延迟与测速使用方式（Route B）](#二ssr--juicity-节点测延迟与测速使用方式route-b)
 - [三、工作原理与原生节点对比（TUN / 系统代理 / 路由 / 链式代理 / allow-lan）](#三工作原理与原生节点对比tun--系统代理--路由--链式代理--allow-lan)
 - [四、已知限制与排错 FAQ](#四已知限制与排错-faq)
@@ -97,6 +98,16 @@
     * **Password**（密码，如 `github.com/Alvin9999-newpac/fanqiang`）
     * **Protocol**（`HTTP` 或 `CDN (cf://)`，选择 CDN 时会自动在 `-up` 地址前拼上 `cf://`）
   * 点击 **OK** 即可在列表看到 `Extra Core (Goflyway)` 及服务器地址端口，后续双击也可随时修改任意字段。
+
+---
+
+### 4. 直接复制 / 导入 / 移动节点到订阅分组
+
+* **功能说明**：原版近期一度在 `Engine::ImportService::CheckTarget` 中拦截了向订阅分组（`!group->url.isEmpty()`）粘贴/导入节点的操作并弹出 `This group is a subscription: its next update removes profiles imported into it.` 提示框。
+* **当前行为**：同步至最新上游 `dev`（包含上游提交 `6db245b3`）后，已重新放开对订阅分组的限制：
+  * 可直接在**订阅分组**中通过 `Ctrl+V` / 右键 **Add from clipboard**、文件导入或深链导入节点（包含 `ssr://`、`juicity://` 等全部链接格式），不再弹窗拦截；
+  * 右键菜单 **Move to group（移动到分组）** 同样支持将其他分组的节点移动到订阅分组（仅在该订阅分组正在更新期间返回忙状态保护）。
+* **使用提示**：手动导入/移动到订阅分组的节点在下一次**更新订阅**时，仍会按订阅刷新规则处理（开启 `Clear profiles` 或不在新订阅列表中的节点会被清理/替换；若勾选了分组的 `keep_working` 且节点可用则可能保留）。
 
 ---
 
@@ -201,12 +212,13 @@
 | 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://` 与 `ssr://` 解析入口。 |
 | Route B 右键测试支持 | `src/engine/tests/TestRunner.cpp` | 新增 `testRunnerIsExtraCoreProfile()`；`runUrlProbe` 补充设置 `req.test_current = target.testCurrent`；在 `runLatencyGroup` 与 `runSpeedTests` 中对已启动的 `Extra Core` 节点复用 `testCurrent = true` 执行测延迟和测速并写回当前节点行列，未启动或非实时场景输出明确指引日志且避免误触 `auto_clear_unavailable`。 |
 | 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`src/ui/profile/dialog_edit_profile.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | 设置按 SSR / Goflyway / Juicity 顺序增加 `extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_socks_port`；`DialogEditProfile` 新增 `Extra Core (Goflyway)` 类型并在保存 `Serverless` 节点时保留预设 `server`/`server_port`；`EditExtraCore` 支持 Goflyway 专用简洁表单及通用模式的 `JSON Editor` 按钮。 |
+| 订阅分组导入支持 | `src/engine/services/ImportService.cpp`<br>`src/engine/services/ProfileService.cpp`<br>`src/ui/mainWindow/mainwindow_menus.cpp` | 通过跟踪上游最新 `dev`（提交 `6db245b3`），移除 `subscription_group` 拦截，直接支持复制/导入/移动节点到订阅分组，并在移动目标忙时返回 `busy` 保护。 |
 | 多语言翻译 | `res/translations/zh_CN.ts`<br>`res/translations/ru_RU.ts`<br>`res/translations/fa_IR.ts` | 补充全部新增 UI 字符串与 `MainWindow` / `DialogBasicSettings` / `Validation` 翻译词条。 |
-| CI 自动构建 | `.github/workflows/custom-windows-build.yml` | 新增面向当前分支的 Windows x64 构建流程（含 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64`）。 |
+| CI 自动构建 | `.github/workflows/custom-windows-build.yml` | 新增面向 `feat/custom-features` 分支的 Windows x64 构建流程（含 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64`）。 |
 
 ### 2. 分层边界与数据兼容性
 * **Engine / UI 分层（`cmake/EngineBoundary.cmake`）**：所有位于 `src/engine/`、`src/configs/`、`src/database/` 的新增或修改代码严格遵守无 UI 头文件/符号隔离边界，不直接引用 `QtWidgets`、`QtGui` 或 `MainWindow`，文本翻译使用 `MainWindowTr`、`BasicSettingsTr` 与 `QCoreApplication::translate("Validation", ...)`。
-* **数据库向后兼容**：配置仅通过 `SettingsSchema` 增量新增了 3 个键，节点复用原生 `"extracore"` 类型及既有字段，未破坏官方版数据库 Schema，可在定制版与原版之间无损切换或保留数据。
+* **数据库向后兼容**：配置仅通过 `SettingsSchema` 增量新增了 4 个键（`extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_socks_port`），节点复用原生 `"extracore"` 类型及既有字段，未破坏官方版数据库 Schema，可在定制版与原版之间无损切换或保留数据。
 
 ---
 
@@ -222,16 +234,16 @@ git fetch upstream
 
 ### 2. 日常同步上游更新（推荐 `rebase` 或 `merge`）
 ```bash
-git checkout feat/order-menu-ssr-juicity
+git checkout feat/custom-features
 git fetch upstream
 
 # 方式 A：Rebase（提交历史更清晰，把你的定制提交置于上游最新代码之上）
 git rebase upstream/dev
-git push --force-with-lease origin feat/order-menu-ssr-juicity
+git push --force-with-lease origin feat/custom-features
 
 # 方式 B：Merge（不改写提交历史，直接合入上游更新）
 git merge upstream/dev
-git push origin feat/order-menu-ssr-juicity
+git push origin feat/custom-features
 ```
 
 ### 3. 冲突高发点与处理建议
@@ -247,7 +259,7 @@ git push origin feat/order-menu-ssr-juicity
 
 ### 方式一：本分支自带的自动编译工作流（推荐）
 本分支自带 `.github/workflows/custom-windows-build.yml`：
-1. **自动触发**：每次向 `feat/order-menu-ssr-juicity` 分支执行 `git push` 时会自动运行：
+1. **自动触发**：每次向 `feat/custom-features` 分支执行 `git push` 时会自动运行：
    * `lint`（CMake 架构边界与代码检查）
    * `translations`（多语言 `.ts` 完整性校验）
    * `dashboard` + `build-go-windows` + `build-windows-amd64`

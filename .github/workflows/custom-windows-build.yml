@@ -3,7 +3,7 @@ name: Custom Build (Windows x64)
 on:
   push:
     branches:
-      - feat/order-menu-ssr-juicity
+      - feat/custom-features
   workflow_dispatch:
     inputs:
       tag:
