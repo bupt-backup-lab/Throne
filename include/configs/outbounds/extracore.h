@@ -93,7 +93,11 @@ namespace Configs
 
         bool TryParseJuicityLink(const QString &link);
 
+        bool TryParseGoflywayLink(const QString &link);
+
         bool TryParseSsrLink(const QString &link);
+
+        QString ExportToLink() override;
 
         void Validate(Validation::Issues &issues) override;
 

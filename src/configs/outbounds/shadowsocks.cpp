@@ -124,7 +124,10 @@ namespace Configs {
             if (link.contains("#")) linkN += "#" + SubStrAfter(link, "#");
             url = QUrl("https://" + linkN);
         }
-        if (!url.isValid()) return false;
+        if (!url.isValid()) {
+            ParseDiag::Error("server", url.errorString());
+            return false;
+        }
         auto query = QUrlQuery(url.query());
         outbound::ParseFromLink(url.toString());
 

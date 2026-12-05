@@ -1562,8 +1562,8 @@ Throne will restart to complete the restore.</source>
         <translation>Локальный порт SOCKS</translation>
     </message>
     <message>
-        <source>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</source>
-        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок juicity:// или ssr://.</translation>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
+        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок ssr://, goflyway:// или juicity://.</translation>
     </message>
     <message>
         <source>Extra Core SOCKS</source>
@@ -15876,6 +15876,18 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
         <translation>Не указан исполняемый файл Goflyway. Укажите путь к ядру Goflyway в Настройки &gt; Ядро или в этом профиле.</translation>
+    </message>
+    <message>
+        <source>Invalid goflyway:// link.</source>
+        <translation>Недействительная ссылка goflyway://.</translation>
+    </message>
+    <message>
+        <source>The goflyway password is missing.</source>
+        <translation>Отсутствует пароль Goflyway.</translation>
+    </message>
+    <message>
+        <source>Unsupported Goflyway mode &quot;%1&quot;. Use http or cf.</source>
+        <translation>Неподдерживаемый режим Goflyway «%1». Используйте http или cf.</translation>
     </message>
 </context>
 <context>

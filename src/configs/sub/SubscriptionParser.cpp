@@ -1208,15 +1208,17 @@ namespace Subscription {
                 vpnLink(toQString(line), depth);
                 return;
             }
-            if (scan::startsWithNoCase(line, "juicity://") || scan::startsWithNoCase(line, "ssr://")) {
+            if (scan::startsWithNoCase(line, "juicity://") ||
+                scan::startsWithNoCase(line, "goflyway://") ||
+                scan::startsWithNoCase(line, "ssr://")) {
                 const auto str = toQString(line);
                 auto ent = Configs::ProfilesRepo::NewProfile("extracore");
                 auto *extra = ent->ExtraCore();
                 Validation::Issues issues;
                 const bool parsed = extra != nullptr && scoped([&] {
-                    return scan::startsWithNoCase(line, "juicity://")
-                               ? extra->TryParseJuicityLink(str)
-                               : extra->TryParseSsrLink(str);
+                    if (scan::startsWithNoCase(line, "juicity://")) return extra->TryParseJuicityLink(str);
+                    if (scan::startsWithNoCase(line, "goflyway://")) return extra->TryParseGoflywayLink(str);
+                    return extra->TryParseSsrLink(str);
                 }, issues);
                 accept(ent, parsed, std::move(issues), [&] { return linkSource(str, ent->outbound.get()); });
                 return;

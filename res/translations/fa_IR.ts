@@ -1543,8 +1543,8 @@ Included: %2</source>
         <translation>پورت محلی SOCKS</translation>
     </message>
     <message>
-        <source>Default local SOCKS5 port used when importing juicity:// or ssr:// links.</source>
-        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای juicity:// یا ssr://.</translation>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
+        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای ssr://، goflyway:// یا juicity://.</translation>
     </message>
     <message>
         <source>Extra Core SOCKS</source>
@@ -6698,6 +6698,18 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
         <translation>فایل اجرایی هسته Goflyway تنظیم نشده است. مسیر هسته Goflyway را در تنظیمات &gt; هسته یا در این پروفایل مشخص کنید.</translation>
+    </message>
+    <message>
+        <source>Invalid goflyway:// link.</source>
+        <translation>پیوند goflyway:// نامعتبر است.</translation>
+    </message>
+    <message>
+        <source>The goflyway password is missing.</source>
+        <translation>رمز عبور Goflyway وارد نشده است.</translation>
+    </message>
+    <message>
+        <source>Unsupported Goflyway mode &quot;%1&quot;. Use http or cf.</source>
+        <translation>حالت Goflyway پشتیبانی‌نشده «%1». از http یا cf استفاده کنید.</translation>
     </message>
 </context>
 <context>

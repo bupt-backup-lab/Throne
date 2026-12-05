@@ -4,6 +4,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 
+#include "include/configs/ParseDiagnostics.h"
 #include "include/database/SettingsRepo.h"
 #include "include/global/Configs.hpp"
 #include "include/global/Utils.hpp"
@@ -176,6 +177,55 @@ namespace Configs {
         return true;
     }
 
+    bool extracore::TryParseGoflywayLink(const QString &link) {
+        const QUrl url(link.trimmed());
+        if (!url.isValid() || url.scheme().compare(QLatin1String("goflyway"), Qt::CaseInsensitive) != 0) {
+            ParseDiag::Error("server", url.isValid()
+                ? QCoreApplication::translate("Validation", "Invalid goflyway:// link.")
+                : url.errorString());
+            return false;
+        }
+
+        const QString user = QUrl::fromPercentEncoding(url.userName().toUtf8());
+        const QString pass = QUrl::fromPercentEncoding(url.password().toUtf8());
+        const QString key = (pass.isEmpty() ? user : user + u':' + pass).trimmed();
+        const QString host = url.host().trimmed();
+        const int port = url.port();
+
+        if (key.isEmpty()) {
+            ParseDiag::Error("goflyway_key", QCoreApplication::translate("Validation", "The goflyway password is missing."));
+            return false;
+        }
+        if (host.isEmpty()) {
+            ParseDiag::Error("server", QCoreApplication::translate("Validation", "The server address is missing."));
+            return false;
+        }
+        if (port <= 0 || port > 65535) {
+            ParseDiag::Error("server_port", QCoreApplication::translate("Validation", "The server port is missing."));
+            return false;
+        }
+
+        const QUrlQuery query(url.query());
+        const QString rawMode = query.queryItemValue(QStringLiteral("mode"), QUrl::FullyDecoded).trimmed().toLower();
+        if (!rawMode.isEmpty() && rawMode != QLatin1String("http") && rawMode != QLatin1String("cf")) {
+            ParseDiag::Error("goflyway_mode", QCoreApplication::translate("Validation", "Unsupported Goflyway mode \"%1\". Use http or cf.").arg(rawMode));
+            return false;
+        }
+
+        name = url.fragment(QUrl::FullyDecoded).trimmed();
+        server = host;
+        server_port = port;
+        socksAddress = QStringLiteral("127.0.0.1");
+        socksPort = defaultExtraCoreSocksPort();
+        extraCorePreset = QStringLiteral("goflyway");
+        goflywayKey = key;
+        goflywayMode = (rawMode == QLatin1String("cf")) ? QStringLiteral("cf") : QStringLiteral("http");
+        extraCorePath.clear();
+        extraCoreConf.clear();
+        extraCoreArgs = BuildGoflywayArgs();
+        return true;
+    }
+
     bool extracore::TryParseSsrLink(const QString &link) {
         QString body = link.trimmed();
         if (!body.startsWith(QLatin1String("ssr://"), Qt::CaseInsensitive)) return false;
@@ -267,6 +317,21 @@ namespace Configs {
         };
         extraCoreConf = QJsonObject2QString(conf, false);
         return true;
+    }
+
+    QString extracore::ExportToLink() {
+        if (extraCorePreset != QLatin1String("goflyway")) return {};
+        QUrl url;
+        url.setScheme(QStringLiteral("goflyway"));
+        url.setUserName(goflywayKey);
+        url.setHost(server.trimmed());
+        if (server_port > 0) url.setPort(server_port);
+        QUrlQuery query;
+        query.addQueryItem(QStringLiteral("mode"),
+                           goflywayMode == QLatin1String("cf") ? QStringLiteral("cf") : QStringLiteral("http"));
+        url.setQuery(query);
+        if (!name.trimmed().isEmpty()) url.setFragment(name.trimmed());
+        return url.toString(QUrl::FullyEncoded);
     }
 
     void extracore::Validate(Validation::Issues &issues) {

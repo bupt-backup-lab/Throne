@@ -58,7 +58,7 @@
 #### 实现方式概述
 原版 Throne 依赖 `sing-box` 与 `xray-core`，而上游这两个内核未内置 SSR、Goflyway 和 Juicity。本分支通过 Throne 原生的 **`Extra Core`（额外核心）** 机制来运行外部轻量级官方客户端：
 * **`ssr://` 链接**：复制粘贴/订阅自动解析并生成 **`MetaCubeX/mihomo`** 兼容的最小 JSON 配置（仅包含单个 `ssr` 代理节点、`socks-port` 本地监听与 `"MATCH,PROXY"`，不依赖任何 GeoIP/MMDB/SRS 数据库文件），启动参数为 `-f %s`。
-* **`Goflyway`（新建节点表单）**：直接在 **新建节点（New profile） → 类型选 `Extra Core (Goflyway)`** 填写位置名称、服务器 IP、端口、密码和客户端协议（`HTTP` 或 `CDN (cf://)`），自动生成命令行参数（`-up=... -k=... -l=...`），无需手工编写 JSON 或命令行参数。
+* **`Goflyway`（`goflyway://` 链接 + 新建节点表单）**：支持直接复制粘贴/订阅解析 `goflyway://密码@地址:端口?mode=http#名称`（`mode` 支持 `http` / `cf`）并支持导出分享链接；也支持在 **新建节点（New profile） → 类型选 `Extra Core (Goflyway)`** 手工填写位置名称、服务器 IP、端口、密码和客户端协议（`HTTP` 或 `CDN (cf://)`），自动生成命令行参数（`-up=... -k=... -l=...`），无需手工编写 JSON 或命令行参数。
 * **`juicity://` 链接**：复制粘贴/订阅自动解析并生成 **`juicity/juicity`（`juicity-client`）** 官方 JSON 配置，启动参数为 `run -c %s`。
 
 #### 第一步：下载外部核心程序
@@ -86,10 +86,10 @@
 > 提示：**先导入/新建节点、再配核心路径**也完全没问题！只要节点的 `Core path` 保持留空（界面显示灰色提示 `Using Settings > Core...`），启动时会自动读取全局设置中的核心路径；如果某个节点想单独指定不同版本的可执行文件，也可以在该节点编辑窗口中手动填写覆盖路径。
 
 #### 第三步：导入链接或新建节点
-* **SSR / Juicity（复制链接即用）**：
-  * 复制任意 `ssr://...` 或 `juicity://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
-  * 节点列表中会生成 `Extra Core (SSR)` 或 `Extra Core (Juicity)`，双击编辑时右侧提供 **JSON Editor**；修改 `Socks port` / `Socks address` 会自动同步更新 SSR 的 `socks-port` / `bind-address`。
-* **Goflyway（新建节点表单）**：
+* **SSR / Goflyway / Juicity（复制链接即用）**：
+  * 复制任意 `ssr://...`、`goflyway://...` 或 `juicity://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
+  * 节点列表中会生成 `Extra Core (SSR)`、`Extra Core (Goflyway)` 或 `Extra Core (Juicity)`：其中 SSR / Juicity 双击编辑时右侧提供 **JSON Editor**（修改 `Socks port` / `Socks address` 会自动同步更新 SSR 的 `socks-port` / `bind-address`）；Goflyway 双击则进入专用表单，且支持直接复制/生成 `goflyway://` 分享链接。
+* **Goflyway（也可通过新建节点表单手工创建）**：
   * 点击顶部 **Program / Profiles → New profile**，**Type（类型）** 选择 **`Extra Core (Goflyway)`**；
   * 依次填入：
     * **Name**（位置备注，如 `洛杉矶`）
@@ -208,8 +208,8 @@
 | 表格左上角交互 | `include/ui/utils/ProfilesTableView.h`<br>`src/ui/utils/ProfilesTableView.cpp` | 查找表格内置 `QAbstractButton`（`QTableCornerButton`），断开默认 `selectAll()`，转发 `cornerClicked` 与 `cornerContextMenuRequested`。 |
 | 主窗口交互与菜单 | `include/ui/mainwindow.h`<br>`src/ui/mainWindow/mainwindow_view.cpp`<br>`src/ui/mainWindow/mainwindow_setup.cpp`<br>`include/ui/mainwindow.ui` | 新增 `MainWindow::saveCurrentOrder()`；绑定左上角左键（恢复顺序）与右键菜单（恢复/保存/全选）；列头菜单新增保存入口；`menu_server` 在 `menu_delete` 下方直接加入分隔线、`actionUrl_Test_Selected` 与 `actionSpeedtest_Selected`。 |
 | Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 在配置内容去除空白后以 `{` 或 `[` 开头时使用 `.json` 后缀生成临时文件（适配 `mihomo` 与 `juicity-client`）；参数展开同时支持 `%s` 与 `%config%`。 |
-| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"ssr"` / `"goflyway"` / `"juicity"`）、`server` / `server_port` / `goflyway_key` / `goflyway_mode` 字段及 `DisplayAddress()`、`DisplayType()`、`ExportIdentity()`、`ResolvedExtraCorePath()`、`BuildGoflywayArgs()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseSsrLink()`。针对存在 preset 但全局路径暂未设置的情况，导入校验降级为 `Warning` 以便“先导入后配路径”。 |
-| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://` 与 `ssr://` 解析入口。 |
+| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"ssr"` / `"goflyway"` / `"juicity"`）、`server` / `server_port` / `goflyway_key` / `goflyway_mode` 字段及 `DisplayAddress()`、`DisplayType()`、`ExportIdentity()`、`ExportToLink()`（Goflyway）、`ResolvedExtraCorePath()`、`BuildGoflywayArgs()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseGoflywayLink()`、`TryParseSsrLink()`。针对存在 preset 但全局路径暂未设置的情况，导入校验降级为 `Warning` 以便“先导入后配路径”。 |
+| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://`、`goflyway://` 与 `ssr://` 解析入口。 |
 | Route B 右键测试支持 | `src/engine/tests/TestRunner.cpp` | 新增 `testRunnerIsExtraCoreProfile()`；`runUrlProbe` 补充设置 `req.test_current = target.testCurrent`；在 `runLatencyGroup` 与 `runSpeedTests` 中对已启动的 `Extra Core` 节点复用 `testCurrent = true` 执行测延迟和测速并写回当前节点行列，未启动或非实时场景输出明确指引日志且避免误触 `auto_clear_unavailable`。 |
 | 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`src/ui/profile/dialog_edit_profile.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | 设置按 SSR / Goflyway / Juicity 顺序增加 `extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_socks_port`；`DialogEditProfile` 新增 `Extra Core (Goflyway)` 类型并在保存 `Serverless` 节点时保留预设 `server`/`server_port`；`EditExtraCore` 支持 Goflyway 专用简洁表单及通用模式的 `JSON Editor` 按钮。 |
 | 订阅分组导入支持 | `src/engine/services/ImportService.cpp`<br>`src/engine/services/ProfileService.cpp`<br>`src/ui/mainWindow/mainwindow_menus.cpp` | 通过跟踪上游最新 `dev`（提交 `6db245b3`），移除 `subscription_group` 拦截，直接支持复制/导入/移动节点到订阅分组，并在移动目标忙时返回 `busy` 保护。 |
