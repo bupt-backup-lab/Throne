@@ -25,6 +25,10 @@ public:
     // Rereads the Animations setting.
     void applyLook();
 
+signals:
+    void cornerClicked();
+    void cornerContextMenuRequested(const QPoint &globalPos);
+
 protected:
     bool event(QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;

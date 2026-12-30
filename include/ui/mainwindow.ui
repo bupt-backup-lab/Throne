@@ -763,6 +763,9 @@ QToolButton::menu-indicator {
     <addaction name="menu_reset_traffic"/>
     <addaction name="menu_delete"/>
     <addaction name="separator"/>
+    <addaction name="actionUrl_Test_Selected"/>
+    <addaction name="actionSpeedtest_Selected"/>
+    <addaction name="separator"/>
     <addaction name="menu_add_from_clipboard"/>
     <addaction name="menu_select_all"/>
    </widget>

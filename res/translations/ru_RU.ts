@@ -1701,6 +1701,50 @@ Throne will restart to complete the restore.</source>
         <source>Some profiles used an IP list or an OTP entry that could not be found on this device. Choose them again in the profiles&apos; settings.</source>
         <translation>Некоторые профили использовали список IP или запись OTP, которые не найдены на этом устройстве. Выберите их снова в настройках профилей.</translation>
     </message>
+    <message>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>Дополнительное ядро (SSR / Goflyway / Juicity)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>Путь к ядру Juicity</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>Путь к исполняемому файлу juicity-client для импорта ссылок juicity://.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Обзор</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>Путь к ядру SSR</translation>
+    </message>
+    <message>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>Путь к исполняемому файлу mihomo (Clash.Meta) для импорта ссылок ssr://.</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>Локальный порт SOCKS</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
+        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок ssr://, goflyway:// или juicity://.</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>SOCKS дополнительного ядра</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>Путь к ядру Goflyway</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>Путь к исполняемому файлу CLI-клиента goflyway для профилей Goflyway.</translation>
+    </message>
 </context>
 <context>
     <name>DialogEditGroup</name>
@@ -3093,6 +3137,10 @@ Throne will restart to complete the restore.</source>
     <message>
         <source>How to split the ClientHello; Disorder needs a direct connection.</source>
         <translation>Как разбивать ClientHello; «Перестановке» нужно прямое подключение.</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>Extra Core (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -6340,6 +6388,38 @@ Close without saving?</source>
     <message>
         <source>No logs</source>
         <translation>Без логов</translation>
+    </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>Редактор JSON</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>Укажите в Настройки &gt; Ядро или выберите файл здесь</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>Из Настройки &gt; Ядро: %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Сервер</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Порт</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Пароль</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>Протокол</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -11274,6 +11354,30 @@ Error: %2</source>
             <numerusform>Правила маршрутизации используют %n автовыборов, с рабочим профилем: %1</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Saved current order for group "%1".</source>
+        <translation>Текущий порядок сохранён для группы «%1».</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>Восстановить сохранённый порядок</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>Сохранить текущий порядок</translation>
+    </message>
+    <message>
+        <source>Extra Core profile "%1" does not support Exit IP batch test.</source>
+        <translation>Профиль Extra Core "%1" не поддерживает пакетную проверку Exit IP.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to test latency.</source>
+        <translation>Сначала запустите профиль Extra Core "%1" для теста задержки.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to run speed test.</source>
+        <translation>Сначала запустите профиль Extra Core "%1" для теста скорости.</translation>
+    </message>
 </context>
 <context>
     <name>OtpItem</name>
@@ -13305,6 +13409,22 @@ Throne продолжает попытки в фоне; перезапуск Thr
     <message>
         <source>[Auto selector] The routing rules that use &quot;%1&quot; block their traffic: %2</source>
         <translation>[Автовыбор] Правила маршрутизации, использующие «%1», блокируют свой трафик: %2</translation>
+    </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>Дополнительное ядро (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>Дополнительное ядро (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>Исполняемый файл дополнительного ядра не найден: %1</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>Extra Core (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -17929,6 +18049,34 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Removed the NetBird state folder from the imported configuration: it could reuse the NetBird device of another profile. The default state folder is used instead.</source>
         <translation>Папка состояния NetBird удалена из импортированной конфигурации: из-за нее могло бы повторно использоваться устройство NetBird другого профиля. Вместо нее используется папка состояния по умолчанию.</translation>
     </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не задан исполняемый файл Juicity. Укажите путь к ядру Juicity в Настройки &gt; Ядро или в профиле.</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не задан исполняемый файл SSR. Укажите путь к ядру SSR в Настройки &gt; Ядро или в профиле.</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>Путь к исполняемому файлу дополнительного ядра пуст.</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Не указан исполняемый файл Goflyway. Укажите путь к ядру Goflyway в Настройки &gt; Ядро или в этом профиле.</translation>
+    </message>
+    <message>
+        <source>Invalid goflyway:// link.</source>
+        <translation>Недействительная ссылка goflyway://.</translation>
+    </message>
+    <message>
+        <source>The goflyway password is missing.</source>
+        <translation>Отсутствует пароль Goflyway.</translation>
+    </message>
+    <message>
+        <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
+        <translation>Неподдерживаемый режим Goflyway «%1». Используйте http или cf.</translation>
+    </message>
 </context>
 <context>
     <name>Sys::CoreElevation</name>
@@ -19736,6 +19884,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>This file holds no OpenVPN key.</source>
         <translation>В этом файле нет ключа OpenVPN.</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>Нажмите, чтобы восстановить сохранённый порядок; ПКМ — параметры порядка</translation>
     </message>
 </context>
 </TS>

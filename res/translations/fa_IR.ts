@@ -1366,6 +1366,22 @@ Throne در پس‌زمینه دوباره تلاش می‌کند و راه‌ا
         <source>Tailscale and NetBird profiles cannot be tested</source>
         <translation>نمایه‌های Tailscale و NetBird قابل آزمایش نیستند</translation>
     </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>هسته اضافی (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>هسته اضافی (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>فایل اجرایی هسته اضافی وجود ندارد: %1</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>هسته اضافی (Goflyway)</translation>
+    </message>
 </context>
 <context>
     <name>DialogAbout</name>
@@ -1934,6 +1950,50 @@ Included: %2</source>
     <message>
         <source>Some profiles used an IP list or an OTP entry that could not be found on this device. Choose them again in the profiles&apos; settings.</source>
         <translation>برخی از نمایه‌ها از یک فهرست IP یا ورودی OTP استفاده می‌کردند که در این دستگاه پیدا نشد. آن‌ها را دوباره در تنظیمات نمایه‌ها انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>هسته اضافی (SSR / Goflyway / Juicity)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>مسیر هسته Juicity</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>مسیر فایل اجرایی juicity-client برای وارد کردن پیوندهای juicity://.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>مرور</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>مسیر هسته SSR</translation>
+    </message>
+    <message>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>مسیر فایل اجرایی mihomo (Clash.Meta) برای وارد کردن پیوندهای ssr://.</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>پورت محلی SOCKS</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
+        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای ssr://، goflyway:// یا juicity://.</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>SOCKS هسته اضافی</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>مسیر هسته Goflyway</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>مسیر فایل اجرایی کلاینت خط فرمان goflyway برای پروفایل‌های Goflyway.</translation>
     </message>
 </context>
 <context>
@@ -2677,6 +2737,10 @@ Included: %2</source>
     <message>
         <source>How to split the ClientHello; Disorder needs a direct connection.</source>
         <translation>نحوهٔ تقسیم ClientHello؛ «خارج از ترتیب» به اتصال مستقیم نیاز دارد.</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>هسته اضافی (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -3825,6 +3889,38 @@ Close without saving?</source>
     <message>
         <source>No logs</source>
         <translation>بدون گزارش</translation>
+    </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>ویرایشگر JSON</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>در تنظیمات &gt; هسته تنظیم کنید یا فایل را اینجا انتخاب کنید</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>استفاده از تنظیمات &gt; هسته: %1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>سرور</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>پورت</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>رمز عبور</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>پروتکل</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -5687,6 +5783,30 @@ Error: %2</source>
         <translation>
             <numerusform>قوانین مسیریابی از %n انتخابگر خودکار استفاده می‌کنند که %1 تای آن‌ها پروفایل سالم دارند</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Saved current order for group "%1".</source>
+        <translation>ترتیب فعلی برای گروه «%1» ذخیره شد.</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>بازگردانی ترتیب ذخیره‌شده</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>ذخیره ترتیب فعلی</translation>
+    </message>
+    <message>
+        <source>Extra Core profile "%1" does not support Exit IP batch test.</source>
+        <translation>پروفایل Extra Core «%1» از آزمایش دسته‌ای Exit IP پشتیبانی نمی‌کند.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to test latency.</source>
+        <translation>ابتدا پروفایل Extra Core «%1» را برای آزمایش تأخیر اجرا کنید.</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to run speed test.</source>
+        <translation>ابتدا پروفایل Extra Core «%1» را برای آزمایش سرعت اجرا کنید.</translation>
     </message>
 </context>
 <context>
@@ -7881,6 +8001,34 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Removed the NetBird state folder from the imported configuration: it could reuse the NetBird device of another profile. The default state folder is used instead.</source>
         <translation>پوشهٔ وضعیت NetBird از پیکربندی واردشده حذف شد: ممکن بود دستگاه NetBird نمایهٔ دیگری را دوباره به کار ببرد. به‌جای آن از پوشهٔ وضعیت پیش‌فرض استفاده می‌شود.</translation>
     </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته Juicity تنظیم نشده است. مسیر هسته Juicity را در تنظیمات &gt; هسته یا در پروفایل تنظیم کنید.</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته SSR تنظیم نشده است. مسیر هسته SSR را در تنظیمات &gt; هسته یا در پروفایل تنظیم کنید.</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>مسیر فایل اجرایی هسته اضافی خالی است.</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی هسته Goflyway تنظیم نشده است. مسیر هسته Goflyway را در تنظیمات &gt; هسته یا در این پروفایل مشخص کنید.</translation>
+    </message>
+    <message>
+        <source>Invalid goflyway:// link.</source>
+        <translation>پیوند goflyway:// نامعتبر است.</translation>
+    </message>
+    <message>
+        <source>The goflyway password is missing.</source>
+        <translation>رمز عبور Goflyway وارد نشده است.</translation>
+    </message>
+    <message>
+        <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
+        <translation>حالت Goflyway پشتیبانی‌نشده «%1». از http یا cf استفاده کنید.</translation>
+    </message>
 </context>
 <context>
     <name>GuiStartup</name>
@@ -10074,6 +10222,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>The desktop doesn&apos;t allow this key: %1</source>
         <translation>محیط میزکار اجازهٔ استفاده از این کلید را نمی‌دهد: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>برای بازگردانی ترتیب ذخیره‌شده کلیک کنید؛ برای گزینه‌های ترتیب کلیک راست کنید</translation>
     </message>
 </context>
 </TS>

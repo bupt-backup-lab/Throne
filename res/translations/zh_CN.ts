@@ -1665,6 +1665,50 @@ Included: %2</source>
         <source>Some profiles used an IP list or an OTP entry that could not be found on this device. Choose them again in the profiles&apos; settings.</source>
         <translation>部分配置档使用的 IP 列表或 OTP 条目在此设备上找不到。请在配置档的设置中重新选择。</translation>
     </message>
+    <message>
+        <source>Extra Core (SSR / Goflyway / Juicity)</source>
+        <translation>额外核心 (SSR / Goflyway / Juicity)</translation>
+    </message>
+    <message>
+        <source>Juicity Core Path</source>
+        <translation>Juicity 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for juicity-client used when importing juicity:// links.</source>
+        <translation>导入 juicity:// 链接时使用的 juicity-client 可执行文件路径。</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>浏览</translation>
+    </message>
+    <message>
+        <source>SSR Core Path</source>
+        <translation>SSR 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for mihomo (Clash.Meta) used when importing ssr:// links.</source>
+        <translation>导入 ssr:// 链接时使用的 mihomo (Clash.Meta) 可执行文件路径。</translation>
+    </message>
+    <message>
+        <source>Local SOCKS Port</source>
+        <translation>本地 SOCKS 端口</translation>
+    </message>
+    <message>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
+        <translation>导入 ssr://、goflyway:// 或 juicity:// 链接时默认使用的本地 SOCKS5 端口。</translation>
+    </message>
+    <message>
+        <source>Extra Core SOCKS</source>
+        <translation>额外核心 SOCKS</translation>
+    </message>
+    <message>
+        <source>Goflyway Core Path</source>
+        <translation>Goflyway 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
+        <translation>Goflyway 配置档使用的命令行 goflyway 可执行文件路径。</translation>
+    </message>
 </context>
 <context>
     <name>DialogEditGroup</name>
@@ -3041,6 +3085,10 @@ Included: %2</source>
     <message>
         <source>How to split the ClientHello; Disorder needs a direct connection.</source>
         <translation>如何拆分 ClientHello；乱序需要直接连接。</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>额外核心 (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -6286,6 +6334,38 @@ Close without saving?</source>
     <message>
         <source>No logs</source>
         <translation>无日志</translation>
+    </message>
+    <message>
+        <source>JSON Editor</source>
+        <translation>JSON 编辑器</translation>
+    </message>
+    <message>
+        <source>Set in Settings &gt; Core, or pick a file here</source>
+        <translation>在 设置 &gt; 核心 中配置，或在此选择文件</translation>
+    </message>
+    <message>
+        <source>Using Settings &gt; Core: %1</source>
+        <translation>使用 设置 &gt; 核心：%1</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>服务器</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>协议</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
     </message>
 </context>
 <context>
@@ -11184,6 +11264,30 @@ Error: %2</source>
             <numerusform>路由规则正在使用 %n 个自动选择器，其中 %1 个有可用的配置档</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Saved current order for group "%1".</source>
+        <translation>已保存分组“%1”的当前顺序。</translation>
+    </message>
+    <message>
+        <source>Restore saved order</source>
+        <translation>恢复已保存顺序</translation>
+    </message>
+    <message>
+        <source>Save current order</source>
+        <translation>保存当前顺序</translation>
+    </message>
+    <message>
+        <source>Extra Core profile "%1" does not support Exit IP batch test.</source>
+        <translation>自定义核心配置 "%1" 不支持批量出口 IP 测试。</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to test latency.</source>
+        <translation>请先启动自定义核心配置 "%1" 后再测延迟。</translation>
+    </message>
+    <message>
+        <source>Start Extra Core profile "%1" first to run speed test.</source>
+        <translation>请先启动自定义核心配置 "%1" 后再测速。</translation>
+    </message>
 </context>
 <context>
     <name>MuxSettingsWidget</name>
@@ -13264,6 +13368,22 @@ Throne 会在后台持续重试；重启 Throne 也会触发重试。</translati
     <message>
         <source>[Auto selector] The routing rules that use &quot;%1&quot; block their traffic: %2</source>
         <translation>[自动选择器] 使用“%1”的路由规则会阻止其流量：%2</translation>
+    </message>
+    <message>
+        <source>Extra Core (Juicity)</source>
+        <translation>额外核心 (Juicity)</translation>
+    </message>
+    <message>
+        <source>Extra Core (SSR)</source>
+        <translation>额外核心 (SSR)</translation>
+    </message>
+    <message>
+        <source>Extra core executable does not exist: %1</source>
+        <translation>额外核心可执行文件不存在：%1</translation>
+    </message>
+    <message>
+        <source>Extra Core (Goflyway)</source>
+        <translation>额外核心 (Goflyway)</translation>
     </message>
 </context>
 <context>
@@ -17805,6 +17925,34 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Removed the NetBird state folder from the imported configuration: it could reuse the NetBird device of another profile. The default state folder is used instead.</source>
         <translation>已从导入的配置中移除 NetBird 状态文件夹：它可能会复用另一个配置档的 NetBird 设备。现在改用默认状态文件夹。</translation>
     </message>
+    <message>
+        <source>Juicity core executable is not set. Set Juicity Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 Juicity 核心可执行文件。请在 设置 &gt; 核心 中设置 Juicity 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>SSR core executable is not set. Set SSR Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 SSR 核心可执行文件。请在 设置 &gt; 核心 中设置 SSR 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>Extra core executable path is empty.</source>
+        <translation>额外核心可执行文件路径为空。</translation>
+    </message>
+    <message>
+        <source>Goflyway core executable is not set. Set Goflyway Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 Goflyway 核心可执行文件。请在 设置 &gt; 核心 中设置 Goflyway 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>Invalid goflyway:// link.</source>
+        <translation>无效的 goflyway:// 链接。</translation>
+    </message>
+    <message>
+        <source>The goflyway password is missing.</source>
+        <translation>缺少 Goflyway 密码。</translation>
+    </message>
+    <message>
+        <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
+        <translation>不支持的 Goflyway 模式“%1”。请使用 http 或 cf。</translation>
+    </message>
 </context>
 <context>
     <name>XrayMuxSettingsWidget</name>
@@ -19580,6 +19728,13 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>This file holds no OpenVPN key.</source>
         <translation>此文件不包含 OpenVPN 密钥。</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesTableView</name>
+    <message>
+        <source>Click to restore saved order; right-click for order options</source>
+        <translation>点击恢复已保存的顺序；右键点击查看更多顺序选项</translation>
     </message>
 </context>
 </TS>

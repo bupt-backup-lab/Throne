@@ -273,6 +273,7 @@ void DialogEditProfile::setupTypeList() {
             addNamedType(tr("Custom (Xray config)"), Configs::Custom::CustomXrayFullConfig);
         } else if (protocol.id == "extracore") {
             addNamedType(tr("Extra Core"), t);
+            addNamedType(tr("Extra Core (Goflyway)"), QStringLiteral("extracore:goflyway"));
         } else {
             addType(t);
         }
@@ -287,9 +288,13 @@ void DialogEditProfile::setupTypeList() {
 bool DialogEditProfile::typeSelected(const QString &newType) {
     auto editorType = newType;
     QString customType;
+    QString extraPreset;
     if (editorType == "custom" || isCustomSubtype(editorType)) {
         customType = newEnt ? editorType : ent->Custom()->type;
         editorType = "custom";
+    } else if (editorType == QLatin1String("extracore:goflyway")) {
+        extraPreset = QStringLiteral("goflyway");
+        editorType = QStringLiteral("extracore");
     }
     const auto factory = editorFactory(editorType);
     if (factory == nullptr) {
@@ -304,6 +309,11 @@ bool DialogEditProfile::typeSelected(const QString &newType) {
         if (newEnt) {
             ent = Configs::dataManager->profilesRepo->NewProfile(type);
             ent->gid = groupId;
+            if (!extraPreset.isEmpty() && ent->ExtraCore() != nullptr) {
+                ent->ExtraCore()->extraCorePreset = extraPreset;
+                const int defaultPort = Configs::dataManager->settingsRepo->extra_core_socks_port;
+                ent->ExtraCore()->socksPort = defaultPort > 0 && defaultPort <= 65535 ? defaultPort : 10810;
+            }
         }
 
         const auto [widget, editor] = factory(this);

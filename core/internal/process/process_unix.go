@@ -112,9 +112,9 @@ func makeConfigReadable(f *os.File) error {
 }
 
 // When elevated, $TMPDIR is attacker-controlled: use a root-owned 0711 directory in sticky /tmp, which no unprivileged user can swap or list.
-func createSecureConfigFile() (*os.File, string, error) {
+func createSecureConfigFile(suffix string) (*os.File, string, error) {
 	if os.Geteuid() != 0 {
-		f, err := os.CreateTemp("", "throne-extra-*.conf")
+		f, err := os.CreateTemp("", "throne-extra-*"+suffix)
 		if err != nil {
 			return nil, "", err
 		}
@@ -130,7 +130,7 @@ func createSecureConfigFile() (*os.File, string, error) {
 		_ = d.Chmod(0o711)
 		_ = d.Close()
 	}
-	f, err := os.CreateTemp(dir, "extra-*.conf")
+	f, err := os.CreateTemp(dir, "extra-*"+suffix)
 	if err != nil {
 		_ = os.RemoveAll(dir)
 		return nil, "", err

@@ -105,6 +105,22 @@ namespace Engine {
             return error.contains("test aborted") || error.contains("context canceled");
         }
 
+        bool testRunnerIsExtraCoreProfile(const std::shared_ptr<Configs::Profile>& ent) {
+            if (ent == nullptr) return false;
+            if (ent->outbound != nullptr && ent->outbound->IsExtraCore()) return true;
+            if (ent->type == "chain") {
+                if (const auto chain = ent->Chain(); chain != nullptr) {
+                    for (const int hopID : chain->list) {
+                        const auto hopEnt = Configs::dataManager->profilesRepo->GetProfile(hopID);
+                        if (hopEnt != nullptr && hopEnt->outbound != nullptr && hopEnt->outbound->IsExtraCore()) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         // Mirror the core's URLTestTimeout, TunnelStartupTimeout, TunnelHandshakeTimeout, normalizeConcurrency and stallTimeout.
         constexpr int kTestRunnerCoreDefaultTimeoutMs = 5000;
         constexpr int kTestRunnerTunnelStartupMs = 5000;
@@ -409,6 +425,7 @@ namespace Engine {
             const auto& settings = Configs::dataManager->settingsRepo;
             libcore::TestReq req;
             testRunnerFillCommonTestReq(req, target);
+            req.test_current = target.testCurrent;
             req.url = settings->test_latency_url.toStdString();
             req.max_concurrency = settings->test_concurrent;
             req.test_timeout_ms = settings->url_test_timeout_ms;
@@ -725,31 +742,61 @@ namespace Engine {
         for (int i = 0; i < profileIDs.length() && !stopRequested_.load(); i += batchSize) {
             const auto ids = profileIDs.mid(i, batchSize);
             const auto profiles = Configs::dataManager->profilesRepo->GetProfileBatch(ids);
+            QList<std::shared_ptr<Configs::Profile>> batchProfiles;
+            QList<TestRunnerTarget> extraTargets;
             Configs::PathKeys pathKeys;
             QHash<int, QByteArray> otherHops;
             for (const auto& profile : profiles) {
-                tested[profile->gid] << profile->id;
                 pathKeys.insert(profile->id, Configs::PathKey(profile, &otherHops));
+                if (testRunnerIsExtraCoreProfile(profile)) {
+                    if (kind == TestKind::Ip) {
+                        MW_show_log(MainWindowTr::tr("Extra Core profile \"%1\" does not support Exit IP batch test.")
+                                        .arg(profile->outbound->DisplayTypeAndName()));
+                    } else if (kind == TestKind::Latency || kind == TestKind::Speed) {
+                        if (profile->id == runningProfileId()) {
+                            tested[profile->gid] << profile->id;
+                            extraTargets << testRunnerLiveTarget(profile->id);
+                        } else {
+                            MW_show_log((kind == TestKind::Latency
+                                             ? MainWindowTr::tr("Start Extra Core profile \"%1\" first to test latency.")
+                                             : MainWindowTr::tr("Start Extra Core profile \"%1\" first to run speed test."))
+                                            .arg(profile->outbound->DisplayTypeAndName()));
+                        }
+                    } else {
+                        tested[profile->gid] << profile->id;
+                        batchProfiles << profile;
+                    }
+                    continue;
+                }
+                tested[profile->gid] << profile->id;
+                batchProfiles << profile;
             }
             // Per batch, not per probe: a batch's probes share it, and tags restart each batch.
             sessionGen_.fetch_add(1);
-            const auto build = Configs::BuildTestConfig(profiles, &buildRun);
-            if (kind == TestKind::Latency) {
-                TestRunnerUpdates rejected;
-                for (const int id : build->rejected) {
-                    const auto ent = Configs::dataManager->profilesRepo->GetProfile(id);
-                    if (ent == nullptr) continue;
-                    rejected.append({ent, pathKeys.value(id), [](Configs::Profile& p) { p.SetLatency(-1); }});
-                    noteFailed(id, pathKeys.value(id));
+            QList<TestRunnerTarget> targets = std::move(extraTargets);
+            if (!batchProfiles.isEmpty()) {
+                const auto build = Configs::BuildTestConfig(batchProfiles, &buildRun);
+                if (kind == TestKind::Latency) {
+                    TestRunnerUpdates rejected;
+                    for (const int id : build->rejected) {
+                        const auto ent = Configs::dataManager->profilesRepo->GetProfile(id);
+                        if (ent == nullptr) continue;
+                        rejected.append({ent, pathKeys.value(id), [](Configs::Profile& p) { p.SetLatency(-1); }});
+                        noteFailed(id, pathKeys.value(id));
+                    }
+                    // Without the hook, like an inconclusive result: a rejected member was not measured.
+                    testRunnerApply(observer_, std::move(rejected), Configs::ProfileColumn::Latency);
                 }
-                // Without the hook, like an inconclusive result: a rejected member was not measured.
-                testRunnerApply(observer_, std::move(rejected), Configs::ProfileColumn::Latency);
+                if (!build->error.isEmpty()) MW_show_log(MainWindowTr::tr("Failed to build test config for batch: ") + build->error);
+                else targets << testRunnerTargets(*build, pathKeys);
             }
-            if (!build->error.isEmpty()) MW_show_log(MainWindowTr::tr("Failed to build test config for batch: ") + build->error);
-            const auto targets = build->error.isEmpty() ? testRunnerTargets(*build, pathKeys) : QList<TestRunnerTarget>{};
             if (kind == TestKind::Speed) {
                 // One by one, and not in the pool: this probe waits for the main thread.
-                for (const auto& target : targets) probe(target);
+                for (const auto& target : targets) {
+                    if (target.testCurrent) testingCurrent_.store(true);
+                    probe(target);
+                    if (target.testCurrent) testingCurrent_.store(false);
+                }
             } else if (!targets.isEmpty()) {
                 QSemaphore batchDone;
                 for (const auto& target : targets) {
