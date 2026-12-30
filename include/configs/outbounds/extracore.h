@@ -66,6 +66,7 @@ namespace Configs
         QString extraCorePreset;
         QString goflywayKey;
         QString goflywayMode = QStringLiteral("http");
+        QString yamabikoShareLink;
         bool noLogs = false;
 
         bool ParseFromJson(const QJsonObject &object) override;
@@ -96,6 +97,12 @@ namespace Configs
         bool TryParseGoflywayLink(const QString &link);
 
         bool TryParseSsrLink(const QString &link);
+
+        bool TryParseTsubasaLink(const QString &link);
+
+        void SyncYamabikoFromConfig();
+
+        [[nodiscard]] static QString DefaultYamabikoConfig();
 
         QString ExportToLink() override;
 

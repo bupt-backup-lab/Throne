@@ -1702,8 +1702,8 @@ Throne will restart to complete the restore.</source>
         <translation>Некоторые профили использовали список IP или запись OTP, которые не найдены на этом устройстве. Выберите их снова в настройках профилей.</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Goflyway / Juicity)</source>
-        <translation>Дополнительное ядро (SSR / Goflyway / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity / Yamabiko)</source>
+        <translation>Дополнительное ядро (SSR / Goflyway / Juicity / Yamabiko)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1730,8 +1730,8 @@ Throne will restart to complete the restore.</source>
         <translation>Локальный порт SOCKS</translation>
     </message>
     <message>
-        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
-        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок ssr://, goflyway:// или juicity://.</translation>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, juicity://, or tsubasa:// links.</source>
+        <translation>Локальный порт SOCKS5 по умолчанию при импорте ссылок ssr://, goflyway://, juicity:// или tsubasa://.</translation>
     </message>
     <message>
         <source>Extra Core SOCKS</source>
@@ -1744,6 +1744,14 @@ Throne will restart to complete the restore.</source>
     <message>
         <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
         <translation>Путь к исполняемому файлу CLI-клиента goflyway для профилей Goflyway.</translation>
+    </message>
+    <message>
+        <source>Yamabiko Core Path</source>
+        <translation>Путь к ядру Yamabiko</translation>
+    </message>
+    <message>
+        <source>Executable path for yamabiko used when importing tsubasa:// links and Yamabiko profiles.</source>
+        <translation>Путь к исполняемому файлу yamabiko для ссылок tsubasa:// и профилей Yamabiko.</translation>
     </message>
 </context>
 <context>
@@ -3141,6 +3149,10 @@ Throne will restart to complete the restore.</source>
     <message>
         <source>Extra Core (Goflyway)</source>
         <translation>Extra Core (Goflyway)</translation>
+    </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>Дополнительное ядро (Yamabiko)</translation>
     </message>
 </context>
 <context>
@@ -13426,6 +13438,10 @@ Throne продолжает попытки в фоне; перезапуск Thr
         <source>Extra Core (Goflyway)</source>
         <translation>Extra Core (Goflyway)</translation>
     </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>Дополнительное ядро (Yamabiko)</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -18076,6 +18092,34 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
         <translation>Неподдерживаемый режим Goflyway «%1». Используйте http или cf.</translation>
+    </message>
+    <message>
+        <source>Yamabiko core executable is not set. Set Yamabiko Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>Исполняемый файл Yamabiko не задан. Укажите путь к ядру Yamabiko в Настройки &gt; Ядро или в этом профиле.</translation>
+    </message>
+    <message>
+        <source>Invalid tsubasa:// link.</source>
+        <translation>Некорректная ссылка tsubasa://.</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa transport &quot;%1&quot;.</source>
+        <translation>Неподдерживаемый транспорт tsubasa «%1».</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa obfs &quot;%1&quot;.</source>
+        <translation>Неподдерживаемая обфускация tsubasa «%1».</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa look &quot;%1&quot;.</source>
+        <translation>Неподдерживаемый режим маскировки tsubasa «%1».</translation>
+    </message>
+    <message>
+        <source>Incompatible tsubasa look &quot;%1&quot; and transport &quot;%2&quot;.</source>
+        <translation>Режим маскировки tsubasa «%1» несовместим с транспортом «%2».</translation>
+    </message>
+    <message>
+        <source>tsubasa look &quot;%1&quot; cannot be combined with obfs.</source>
+        <translation>Режим маскировки tsubasa «%1» нельзя сочетать с obfs.</translation>
     </message>
 </context>
 <context>

@@ -1,6 +1,7 @@
 package process
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -92,8 +93,11 @@ func (p *Process) cleanup() {
 // Returns (configPath, cleanupPath): what the extra process reads, and what Process must remove afterwards.
 func CreateExtraConfig(content string) (string, string, error) {
 	suffix := ".conf"
-	if trimmed := strings.TrimSpace(content); strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+	trimmed := strings.TrimSpace(content)
+	if json.Valid([]byte(trimmed)) || strings.HasPrefix(trimmed, "{") {
 		suffix = ".json"
+	} else if strings.Contains(trimmed, "socks-listen") || strings.Contains(trimmed, "tun-addr") || strings.Contains(trimmed, "# yamabiko") {
+		suffix = ".toml"
 	}
 	f, cleanupPath, err := createSecureConfigFile(suffix)
 	if err != nil {

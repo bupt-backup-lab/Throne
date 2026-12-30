@@ -14,9 +14,9 @@
 - [二、功能清单与使用说明](#二功能清单与使用说明)
   - [1. 节点列表左上角恢复顺序 + 保存当前顺序](#1-节点列表左上角恢复顺序--保存当前顺序)
   - [2. 右键一级菜单 Delete 下方新增测速与延迟测试](#2-右键一级菜单-delete-下方新增测速与延迟测试)
-  - [3. 支持 SSR / Goflyway / Juicity（通过 Extra Core）](#3-支持-ssr--goflyway--juicity通过-extra-core)
+  - [3. 支持 SSR / Goflyway / Juicity / Yamabiko（通过 Extra Core）](#3-支持-ssr--goflyway--juicity--yamabiko通过-extra-core)
   - [4. 直接复制 / 导入 / 移动节点到订阅分组](#4-直接复制--导入--移动节点到订阅分组)
-- [三、SSR / Goflyway / Juicity 节点测延迟与测速方式（Route B）](#三ssr--goflyway--juicity-节点测延迟与测速方式route-b)
+- [三、SSR / Goflyway / Juicity / Yamabiko 节点测延迟与测速方式（Route B）](#三ssr--goflyway--juicity--yamabiko-节点测延迟与测速方式route-b)
 - [四、工作原理与原生节点对比（TUN / 系统代理 / 路由 / 链式代理 / allow-lan）](#四工作原理与原生节点对比tun--系统代理--路由--链式代理--allow-lan)
 - [五、已知限制与排错 FAQ](#五已知限制与排错-faq)
 - [六、开发文档（改动清单与架构说明）](#六开发文档改动清单与架构说明)
@@ -27,7 +27,19 @@
 
 ## 一、版本功能记录（什么版本增加了什么功能）
 
-### `v1.5.0-custom.1`（当前整合版 · `mainuse`）
+### `v1.5.0-custom.2`（2026-12-30 · `mainuse`）
+* **上游基线**：`dev`（`56cc656a`）
+* **新增功能**：
+  * **整合 Yamabiko / `tsubasa://`（方案 A）**：
+    * 支持复制/订阅导入 `tsubasa://` 分享链接（兼容 `transport`、`obfs`、`look`、`sni`、`hello`、`via`、`ip`、`also`、`ports` 等全部参数），并支持右键分享再次导出 `tsubasa://` 链接；
+    * 自动生成面向 Throne 的 `yamabiko.toml`（`mode = "proxy"` + `socks-listen = "%socks_addr%:%socks_port%"` + `nodes = ["tsubasa://..."]` + `[fec]`），双击即可在节点编辑框直接修改 TOML 配置（如开启 `faketcp-auto`、`paths = 4` 或手写 `exits`/`password`）；
+    * **New profile** 新增 **`Extra Core (Yamabiko)`**，预置带注释的标准 `yamabiko.toml` 模板，无需分享链接也能直接编辑配置文件运行；
+    * **Settings → Core** 新增 **Yamabiko Core Path**（`extra_core_yamabiko_path`）全局路径设置；
+    * Go 端 `CreateExtraConfig` 支持识别 TOML 配置并生成 `.toml` 临时配置文件。
+  * **GitHub Release 触发自动打包上传**：`.github/workflows/custom-windows-build.yml` 新增 `release: [published]` 触发器，在 GitHub Releases 页面手动创建并发布 Release（Target 选择 `mainuse`）时，会自动构建 `Throne-<tag>-windows-amd64.zip` 并挂载到该 Release 下。
+* **涉及文件**：`core/internal/process/process.go`、`include/configs/outbounds/extracore.h`、`src/configs/outbounds/extracore.cpp`、`src/configs/sub/SubscriptionParser.cpp`、`include/database/SettingsValues.h`、`src/database/SettingsSchema.cpp`、`include/ui/setting/dialog_basic_settings.ui`、`src/ui/setting/dialog_basic_settings.cpp`、`src/ui/profile/dialog_edit_profile.cpp`、`src/ui/profile/edit_extra_core.cpp`、`res/translations/*.ts`、`.github/workflows/custom-windows-build.yml`
+
+### `v1.5.0-custom.1`（整合版 · `mainuse`）
 * **上游基线**：同步 `dev` 至 `56cc656a`（上游 `1.5.0` 系列最新提交），完整保留以下上游新特性：
   * 新增 NetBird、SSTP、Sudoku 协议支持；
   * URL 测试与自动选择器新增卡死/假连接检测（`Stalls`），运行中节点改用与 URL 测试一致的测量方式；
@@ -101,13 +113,14 @@
 
 ---
 
-### 3. 支持 SSR / Goflyway / Juicity（通过 Extra Core）
+### 3. 支持 SSR / Goflyway / Juicity / Yamabiko（通过 Extra Core）
 
 #### 实现方式概述
-原版 Throne 依赖 `sing-box` 与 `xray-core`，而上游这两个内核未内置 SSR、Goflyway 和 Juicity。本分支通过 Throne 原生的 **`Extra Core`（额外核心）** 机制来运行外部轻量级官方客户端：
+原版 Throne 依赖 `sing-box` 与 `xray-core`，而上游这两个内核未内置 SSR、Goflyway、Juicity 和 Yamabiko（`tsubasa`）。本分支通过 Throne 原生的 **`Extra Core`（额外核心）** 机制来运行外部轻量级官方客户端：
 * **`ssr://` 链接**：复制粘贴/订阅自动解析并生成 **`MetaCubeX/mihomo`** 兼容的最小 JSON 配置（仅包含单个 `ssr` 代理节点、`socks-port` 本地监听与 `"MATCH,PROXY"`，不依赖任何 GeoIP/MMDB/SRS 数据库文件），启动参数为 `-f %s`。
 * **`Goflyway`（`goflyway://` 链接 + 新建节点表单）**：支持直接复制粘贴/订阅解析 `goflyway://密码@地址:端口?mode=http#名称`（`mode` 支持 `http` / `cf`）并支持导出分享链接；也支持在 **新建节点（New profile） → 类型选 `Extra Core (Goflyway)`** 手工填写位置名称、服务器 IP、端口、密码和客户端协议（`HTTP` 或 `CDN (cf://)`），自动生成命令行参数（`-up=... -k=... -l=...`），无需手工编写 JSON 或命令行参数。
 * **`juicity://` 链接**：复制粘贴/订阅自动解析并生成 **`juicity/juicity`（`juicity-client`）** 官方 JSON 配置，启动参数为 `run -c %s`。
+* **`Yamabiko`（`tsubasa://` 链接 + 可编辑 `yamabiko.toml`）**：支持直接复制粘贴/订阅导入 `tsubasa://...` 链接（以及导出分享链接），自动生成 `mode = "proxy"` + `socks-listen` 的 `yamabiko.toml` 配置文件；也支持在 **New profile → `Extra Core (Yamabiko)`** 直接手写或修改 TOML 配置文件运行，启动参数为 `-config %s`。
 
 #### 第一步：下载外部核心程序
 各核心均可从官方 GitHub Releases 下载并放在固定目录中：
@@ -121,22 +134,34 @@
 3. **Juicity（使用 `juicity-client`）**：
    * 下载地址：[juicity/juicity Releases](https://github.com/juicity/juicity/releases)
    * Windows 选择 `juicity-windows-x86_64.zip`（或对应架构），解压出 **`juicity-client.exe`**（切勿误选 `juicity-server.exe`）。
+4. **Yamabiko（使用 `yamabiko.exe`）**：
+   * 下载地址：[AFK-in-RL/yamabiko Releases](https://github.com/AFK-in-RL/yamabiko/releases)
+   * Windows 解压出 `yamabiko.exe`（若需要在配置中使用 `transport = "faketcp"` 或 `"faketcp-auto"`，需同时保留同目录下的 `WinDivert.dll` / `WinDivert64.sys` 并以管理员身份启动核心；普通 UDP + `obfs=tls` 或 `look=quic` 无需管理员权限）。
+   * **服务端要求**：服务端 `tsubasa-tun` 必须开启 `-streams`（`streams = true`），推荐通过 `tsubasa-tun -mode server ... -streams -link 你的IP` 直接生成 `tsubasa://` 链接。
 
 #### 第二步：在 Throne 中配置一次全局路径
 1. 打开 Throne → **Settings（设置） → Core（核心）**；
-2. 找到 **Extra Core (SSR / Goflyway / Juicity)** 区域（按此顺序排列）：
+2. 找到 **Extra Core (SSR / Goflyway / Juicity / Yamabiko)** 区域（按此顺序排列）：
    * **SSR Core Path**：选择 `mihomo.exe`；
    * **Goflyway Core Path**：选择命令行版 `goflyway.exe`；
    * **Juicity Core Path**：选择 `juicity-client.exe`；
+   * **Yamabiko Core Path**：选择 `yamabiko.exe`；
    * **Local SOCKS Port**：默认 `10810`（作为内部与 Throne 通信的本地 SOCKS5 端口；请确保不与 Mixed 入站端口 `2080`、内置 DNS 端口或本机其他软件端口冲突）。
 3. 点击确定保存。
 
 > 提示：**先导入/新建节点、再配核心路径**也完全没问题！只要节点的 `Core path` 保持留空（界面显示灰色提示 `Using Settings > Core...`），启动时会自动读取全局设置中的核心路径；如果某个节点想单独指定不同版本的可执行文件，也可以在该节点编辑窗口中手动填写覆盖路径。
 
 #### 第三步：导入链接或新建节点
-* **SSR / Goflyway / Juicity（复制链接即用）**：
-  * 复制任意 `ssr://...`、`goflyway://...` 或 `juicity://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
-  * 节点列表中会生成 `Extra Core (SSR)`、`Extra Core (Goflyway)` 或 `Extra Core (Juicity)`：其中 SSR / Juicity 双击编辑时右侧提供 **JSON Editor**（修改 `Socks port` / `Socks address` 会自动同步更新 SSR 的 `socks-port` / `bind-address`）；Goflyway 双击则进入专用表单，且支持直接复制/生成 `goflyway://` 分享链接。
+* **SSR / Goflyway / Juicity / Yamabiko（复制链接即用）**：
+  * 复制任意 `ssr://...`、`goflyway://...`、`juicity://...` 或 `tsubasa://...` 链接，在主界面按 `Ctrl+V`（或右键空白处 → 从剪贴板添加）；
+  * 节点列表中会生成 `Extra Core (SSR)`、`Extra Core (Goflyway)`、`Extra Core (Juicity)` 或 `Extra Core (Yamabiko)`：
+    * SSR / Juicity 双击编辑时右侧提供 **JSON Editor**（修改 `Socks port` / `Socks address` 会自动同步更新 SSR 的 `socks-port` / `bind-address`）；
+    * Yamabiko 双击编辑时可在 Config 文本框直接编辑 `yamabiko.toml`（修改 `nodes` 中的 `tsubasa://` 链接或 `exits` 地址时，保存会自动同步主列表的服务器地址显示和 `Copy link` 分享导出）；
+    * Goflyway 双击则进入专用表单，且支持直接复制/生成 `goflyway://` 分享链接。
+* **Yamabiko（也可直接新建并编辑配置文件）**：
+  * 点击顶部 **Program / Profiles → New profile**，**Type（类型）** 选择 **`Extra Core (Yamabiko)`**；
+  * 默认参数已填好 `-config %s` 及 `mode = "proxy"`、`socks-listen = "%socks_addr%:%socks_port%"` 模板；
+  * 可在 `nodes = ["tsubasa://..."]` 中替换链接，或注释掉 `nodes` 改用 `password` + `exits = ["home=server:15300"]`、追加 `paths = 4`、`transport = "faketcp-auto"`、`[fec]` 等完整 TOML 选项。
 * **Goflyway（也可通过新建节点表单手工创建）**：
   * 点击顶部 **Program / Profiles → New profile**，**Type（类型）** 选择 **`Extra Core (Goflyway)`**；
   * 依次填入：
@@ -158,7 +183,7 @@
 
 ---
 
-## 三、SSR / Goflyway / Juicity 节点测延迟与测速方式（Route B）
+## 三、SSR / Goflyway / Juicity / Yamabiko 节点测延迟与测速方式（Route B）
 
 原版 Throne 在批量测试引擎（`BuildTestConfig`）中会直接跳过所有 `Extra Core` 节点并输出 `Skipping extra-core conf`，因此直接选中未启动的 `Extra Core` 节点右键测速会跳过、表格没有任何延迟/速度数值。
 
@@ -252,17 +277,17 @@
 | 节点顺序数据层 | `include/database/entities/Group.h`<br>`src/database/entities/Group.cpp` | 新增 `Group::SaveCurrentOrder()`，将 `DisplayedProfiles()` 固化到 `custom_order` 与 `profiles` 并清零 `sort`。 |
 | 表格左上角交互 | `include/ui/utils/ProfilesTableView.h`<br>`src/ui/utils/ProfilesTableView.cpp` | 查找表格内置 `QAbstractButton`（`QTableCornerButton`），断开默认 `selectAll()`，转发 `cornerClicked` 与 `cornerContextMenuRequested`。 |
 | 主窗口交互与菜单 | `include/ui/mainwindow.h`<br>`src/ui/mainWindow/mainwindow_view.cpp`<br>`src/ui/mainWindow/mainwindow_setup.cpp`<br>`include/ui/mainwindow.ui` | 新增 `MainWindow::saveCurrentOrder()`；绑定左上角左键（恢复顺序）与右键菜单（恢复/保存/全选）；列头菜单新增保存入口；`menu_server` 在 `menu_delete` 下方直接加入分隔线、`actionUrl_Test_Selected` 与 `actionSpeedtest_Selected`（保留底部 `menu_add_from_clipboard` 与 `menu_select_all`）。 |
-| Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 在配置内容去除空白后以 `{` 或 `[` 开头时使用 `.json` 后缀生成临时文件（适配 `mihomo` 与 `juicity-client`）；参数展开同时支持 `%s` 与 `%config%`。 |
-| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"ssr"` / `"goflyway"` / `"juicity"`）、`server` / `server_port` / `goflyway_key` / `goflyway_mode` 字段及 `DisplayAddress()`、`DisplayType()`、`ExportIdentity()`、`ExportToLink()`（Goflyway）、`ResolvedExtraCorePath()`、`BuildGoflywayArgs()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseGoflywayLink()`、`TryParseSsrLink()`。针对存在 preset 但全局路径暂未设置的情况，导入校验降级为 `Warning` 以便“先导入后配路径”。 |
-| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://`、`goflyway://` 与 `ssr://` 解析入口。 |
+| Go 核心扩展支持 | `core/internal/process/process.go`<br>`core/internal/process/process_windows.go`<br>`core/internal/process/process_unix.go`<br>`core/internal/rpc/lifecycle.go` | `CreateExtraConfig` 对 JSON 内容使用 `.json` 后缀、对 Yamabiko TOML 内容使用 `.toml` 后缀生成临时文件；参数展开同时支持 `%s` 与 `%config%`。 |
+| Extra Core 扩展与链接解析 | `include/configs/outbounds/extracore.h`<br>`src/configs/outbounds/extracore.cpp`<br>`CMakeLists.txt` | 新增 `extraCorePreset`（`"ssr"` / `"goflyway"` / `"juicity"` / `"yamabiko"`）、`server` / `server_port` / `goflyway_key` / `goflyway_mode` / `yamabikoShareLink` 字段及 `DisplayAddress()`、`DisplayType()`、`ExportIdentity()`、`ExportToLink()`（Goflyway / Yamabiko）、`ResolvedExtraCorePath()`、`BuildGoflywayArgs()`、`ExpandPlaceholders()`（支持 `%socks_port%`、`%socks_addr%`、`%server_addr%`、`%server_port%`）、`TryParseJuicityLink()`、`TryParseGoflywayLink()`、`TryParseSsrLink()`、`TryParseTsubasaLink()`、`SyncYamabikoFromConfig()`、`DefaultYamabikoConfig()`。针对存在 preset 但全局路径暂未设置的情况，导入校验降级为 `Warning` 以便“先导入后配路径”。 |
+| 计划生成与订阅解析 | `src/configs/generate_plan.cpp`<br>`src/configs/sub/SubscriptionParser.cpp` | `generate_plan.cpp` 启动前验证 `ResolvedExtraCorePath()` 存在性并对参数/配置做占位符替换；`SubscriptionParser.cpp` 的 `Parser::link()` 增加 `juicity://`、`goflyway://`、`ssr://` 与 `tsubasa://` 解析入口。 |
 | Route B 右键测试支持 | `src/engine/tests/TestRunner.cpp` | 新增 `testRunnerIsExtraCoreProfile()`；`testRunnerUrlRequest` 补充设置 `req.test_current = target.testCurrent`；在 `runBatches` 中将 Extra Core 节点分流出来：已启动的 Extra Core 节点在 `Latency` / `Speed` 测试时复用 `testRunnerLiveTarget(profile->id)` 执行并回写当前节点行列（`Speed` 测速前后维护 `testingCurrent_` 标记），未启动或 `Ip` 批量测试时输出明确指引日志且避免误触 `auto_clear_unavailable`。 |
-| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`src/ui/profile/dialog_edit_profile.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | 设置按 SSR / Goflyway / Juicity 顺序增加 `extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_socks_port`；`DialogEditProfile` 新增 `Extra Core (Goflyway)` 类型；`EditExtraCore` 支持 Goflyway 专用简洁表单及通用模式的 `JSON Editor` 按钮。 |
+| 设置与编辑界面 | `include/database/SettingsValues.h`<br>`src/database/SettingsSchema.cpp`<br>`include/ui/setting/dialog_basic_settings.ui`<br>`src/ui/setting/dialog_basic_settings.cpp`<br>`src/ui/profile/dialog_edit_profile.cpp`<br>`include/ui/profile/edit_extra_core.h`<br>`include/ui/profile/edit_extra_core.ui`<br>`src/ui/profile/edit_extra_core.cpp` | 设置按 SSR / Goflyway / Juicity / Yamabiko 顺序增加 `extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_yamabiko_path`、`extra_core_socks_port`；`DialogEditProfile` 新增 `Extra Core (Goflyway)` 与 `Extra Core (Yamabiko)` 类型；`EditExtraCore` 支持 Goflyway 专用简洁表单、Yamabiko TOML 编辑同步及通用模式的 `JSON Editor` 按钮。 |
 | 多语言翻译 | `res/translations/zh_CN.ts`<br>`res/translations/ru_RU.ts`<br>`res/translations/fa_IR.ts` | 补充全部新增 UI 字符串与 `MainWindow` / `DialogBasicSettings` / `DialogEditProfile` / `EditExtraCore` / `ProfilesTableView` / `QObject` / `Validation` 翻译词条。 |
-| CI 自动构建与发布 | `.github/workflows/custom-windows-build.yml` | 面向 `mainuse` 分支的 Windows x64 构建流程（含 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64` 与可选 `publish-release`）。 |
+| CI 自动构建与发布 | `.github/workflows/custom-windows-build.yml` | 面向 `mainuse` 分支与 GitHub `release: [published]` 的 Windows x64 构建流程（含 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64` 与自动/手动 `publish-release`）。 |
 
 ### 2. 分层边界与数据兼容性
 * **Engine / UI 分层（`cmake/EngineBoundary.cmake`）**：所有位于 `src/engine/`、`src/configs/`、`src/database/` 的新增或修改代码严格遵守无 UI 头文件/符号隔离边界，不直接引用 `QtWidgets`、`QtGui` 或 `MainWindow`，文本翻译使用 `MainWindowTr`、`BasicSettingsTr` 与 `QCoreApplication::translate("Validation", ...)`。
-* **数据库向后兼容**：配置仅通过 `SettingsSchema` 增量新增了 4 个键（`extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_socks_port`），节点复用原生 `"extracore"` 类型及既有字段，未破坏官方版数据库 Schema，可在定制版与原版之间无损切换或保留数据。
+* **数据库向后兼容**：配置仅通过 `SettingsSchema` 增量新增了 5 个键（`extra_core_ssr_path`、`extra_core_goflyway_path`、`extra_core_juicity_path`、`extra_core_yamabiko_path`、`extra_core_socks_port`），节点复用原生 `"extracore"` 类型及既有字段，未破坏官方版数据库 Schema，可在定制版与原版之间无损切换或保留数据。
 
 ---
 
@@ -312,11 +337,14 @@ git push origin mainuse
 1. **自动编译测试版（每次推送触发）**：
    * 每次向 `mainuse` 分支执行 `git push` 时会自动运行 `lint`、`translations`、`dashboard`、`build-go-windows`、`build-windows-amd64`。
    * 运行完成后，在 GitHub 仓库 **Actions → Custom Build (Windows x64) → Artifacts** 下载 **`Throne-custom-windows-amd64`**（内含 `Throne-*-windows-amd64.zip`，解压即用）。
-2. **手动编译并直接发布 GitHub Release**：
-   * 确保最新代码和本文档已推送到 GitHub 的 `mainuse` 分支；
+2. **在 GitHub Releases 页面手动发布 Release 自动构建上传（推荐）**：
+   * 先将最新 `mainuse` 分支推送到 GitHub；
+   * 进入仓库 **Releases → Draft a new release**，**Target** 选择 **`mainuse`**，填写版本号 Tag（例如 `1.5.0-custom.2`）和更新说明，点击 **Publish release**；
+   * 发布后会自动触发 `Custom Build (Windows x64)`（`release: [published]`），编译完成后自动将 `Throne-<tag>-windows-amd64.zip` 上传挂载到该 Release 下。
+3. **或在 Actions 页面一键触发构建并创建 Release**：
    * 打开 GitHub 仓库 **Actions → Custom Build (Windows x64) → Run workflow**；
    * **Use workflow from**：选择 **`mainuse`**；
-   * **tag**：填写本次发布版本号（例如 `1.5.0-custom.1`，注意不要留默认的 `custom`）；
+   * **tag**：填写本次发布版本号（例如 `1.5.0-custom.2`，注意不要留默认的 `custom`）；
    * **publish**：填写 **`r`**（发布正式 Release）或 **`p`**（发布 Pre-release）；若留空则仅生成 Artifact 不发 Release；
    * 点击 **Run workflow**，工作流编译完成后会自动在仓库 **Releases** 页面创建对应 Tag 的 Release 并上传 `Throne-<tag>-windows-amd64.zip`。
 

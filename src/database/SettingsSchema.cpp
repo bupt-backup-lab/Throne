@@ -294,6 +294,7 @@ namespace Configs::SettingsSchema {
                 {"extra_core_ssr_path", &SettingsValues::extra_core_ssr_path, Host, RestartProfile},
                 {"extra_core_goflyway_path", &SettingsValues::extra_core_goflyway_path, Host, RestartProfile},
                 {"extra_core_juicity_path", &SettingsValues::extra_core_juicity_path, Host, RestartProfile},
+                {"extra_core_yamabiko_path", &SettingsValues::extra_core_yamabiko_path, Host, RestartProfile},
                 {"extra_core_socks_port", &SettingsValues::extra_core_socks_port, Host, RestartProfile, IntRange{1, 65535}},
                 {"dial_bind_ifc_history", &SettingsValues::dial_bind_interface_history, Host},
                 {"dial_inet4_bind_history", &SettingsValues::dial_inet4_bind_address_history, Host},

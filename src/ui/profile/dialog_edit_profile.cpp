@@ -274,6 +274,7 @@ void DialogEditProfile::setupTypeList() {
         } else if (protocol.id == "extracore") {
             addNamedType(tr("Extra Core"), t);
             addNamedType(tr("Extra Core (Goflyway)"), QStringLiteral("extracore:goflyway"));
+            addNamedType(tr("Extra Core (Yamabiko)"), QStringLiteral("extracore:yamabiko"));
         } else {
             addType(t);
         }
@@ -295,6 +296,9 @@ bool DialogEditProfile::typeSelected(const QString &newType) {
     } else if (editorType == QLatin1String("extracore:goflyway")) {
         extraPreset = QStringLiteral("goflyway");
         editorType = QStringLiteral("extracore");
+    } else if (editorType == QLatin1String("extracore:yamabiko")) {
+        extraPreset = QStringLiteral("yamabiko");
+        editorType = QStringLiteral("extracore");
     }
     const auto factory = editorFactory(editorType);
     if (factory == nullptr) {
@@ -313,6 +317,11 @@ bool DialogEditProfile::typeSelected(const QString &newType) {
                 ent->ExtraCore()->extraCorePreset = extraPreset;
                 const int defaultPort = Configs::dataManager->settingsRepo->extra_core_socks_port;
                 ent->ExtraCore()->socksPort = defaultPort > 0 && defaultPort <= 65535 ? defaultPort : 10810;
+                if (extraPreset == QLatin1String("yamabiko")) {
+                    ent->ExtraCore()->extraCoreArgs = QStringLiteral("-config %s");
+                    ent->ExtraCore()->extraCoreConf = Configs::extracore::DefaultYamabikoConfig();
+                    ent->ExtraCore()->SyncYamabikoFromConfig();
+                }
             }
         }
 

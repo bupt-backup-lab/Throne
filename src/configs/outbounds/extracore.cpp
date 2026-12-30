@@ -1,6 +1,7 @@
 #include "include/configs/outbounds/extracore.h"
 
 #include <QJsonArray>
+#include <QRegularExpression>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -30,6 +31,43 @@ namespace Configs {
             value.replace('"', QStringLiteral("\\\""));
             return QStringLiteral("\"") + value + QStringLiteral("\"");
         }
+
+        QString escapeTomlString(QString value) {
+            value.replace('\\', QStringLiteral("\\\\"));
+            value.replace('"', QStringLiteral("\\\""));
+            return value;
+        }
+
+        bool splitHostPort(const QString &text, QString &hostOut, int &portOut) {
+            const QString s = text.trimmed();
+            if (s.isEmpty()) return false;
+            QString host;
+            QString portStr;
+            if (s.startsWith('[')) {
+                const qsizetype close = s.indexOf(']');
+                if (close <= 1 || close + 2 >= s.size() || s[close + 1] != ':') return false;
+                host = s.mid(1, close - 1).trimmed();
+                portStr = s.mid(close + 2).trimmed();
+            } else {
+                const qsizetype colon = s.lastIndexOf(':');
+                if (colon <= 0 || colon + 1 >= s.size() || s.indexOf(':') != colon) return false;
+                host = s.left(colon).trimmed();
+                portStr = s.mid(colon + 1).trimmed();
+            }
+            bool ok = false;
+            const int port = portStr.toInt(&ok);
+            if (host.isEmpty() || !ok || port <= 0 || port > 65535) return false;
+            hostOut = host;
+            portOut = port;
+            return true;
+        }
+
+        QString extractTsubasaLinkFromToml(const QString &toml) {
+            static const QRegularExpression re(QStringLiteral("tsubasa://[^\\s\"']+"),
+                                               QRegularExpression::CaseInsensitiveOption);
+            const auto match = re.match(toml);
+            return match.hasMatch() ? match.captured(0).trimmed() : QString();
+        }
     } // namespace
 
     bool extracore::ParseFromJson(const QJsonObject &object) {
@@ -48,6 +86,7 @@ namespace Configs {
             const QString mode = object["goflyway_mode"].toString().trimmed().toLower();
             goflywayMode = (mode == QLatin1String("cf")) ? QStringLiteral("cf") : QStringLiteral("http");
         }
+        if (object.contains("yamabiko_link")) yamabikoShareLink = object["yamabiko_link"].toString().trimmed();
         if (object.contains("no_logs")) noLogs = object["no_logs"].toBool();
         return true;
     }
@@ -68,6 +107,7 @@ namespace Configs {
             object["goflyway_key"] = goflywayKey;
             object["goflyway_mode"] = (goflywayMode == QLatin1String("cf")) ? QStringLiteral("cf") : QStringLiteral("http");
         }
+        if (!yamabikoShareLink.isEmpty()) object["yamabiko_link"] = yamabikoShareLink;
         object["no_logs"] = noLogs;
         return object;
     }
@@ -81,6 +121,7 @@ namespace Configs {
         if (extraCorePreset == QLatin1String("ssr")) return QObject::tr("Extra Core (SSR)");
         if (extraCorePreset == QLatin1String("goflyway")) return QObject::tr("Extra Core (Goflyway)");
         if (extraCorePreset == QLatin1String("juicity")) return QObject::tr("Extra Core (Juicity)");
+        if (extraCorePreset == QLatin1String("yamabiko")) return QObject::tr("Extra Core (Yamabiko)");
         return QObject::tr("Extra Core");
     }
 
@@ -96,6 +137,7 @@ namespace Configs {
         if (extraCorePreset == QLatin1String("ssr")) return dataManager->settingsRepo->extra_core_ssr_path.trimmed();
         if (extraCorePreset == QLatin1String("goflyway")) return dataManager->settingsRepo->extra_core_goflyway_path.trimmed();
         if (extraCorePreset == QLatin1String("juicity")) return dataManager->settingsRepo->extra_core_juicity_path.trimmed();
+        if (extraCorePreset == QLatin1String("yamabiko")) return dataManager->settingsRepo->extra_core_yamabiko_path.trimmed();
         return {};
     }
 
@@ -108,6 +150,9 @@ namespace Configs {
         }
         if (extraCorePreset == QLatin1String("juicity")) {
             return QCoreApplication::translate("Validation", "Juicity core executable is not set. Set Juicity Core Path in Settings > Core, or set Core path in this profile.");
+        }
+        if (extraCorePreset == QLatin1String("yamabiko")) {
+            return QCoreApplication::translate("Validation", "Yamabiko core executable is not set. Set Yamabiko Core Path in Settings > Core, or set Core path in this profile.");
         }
         return QCoreApplication::translate("Validation", "Extra core executable path is empty.");
     }
@@ -319,7 +364,140 @@ namespace Configs {
         return true;
     }
 
+    bool extracore::TryParseTsubasaLink(const QString &link) {
+        const QString trimmedLink = link.trimmed();
+        const QUrl url(trimmedLink);
+        if (!url.isValid() || url.scheme().compare(QLatin1String("tsubasa"), Qt::CaseInsensitive) != 0) {
+            ParseDiag::Error("server", url.isValid()
+                ? QCoreApplication::translate("Validation", "Invalid tsubasa:// link.")
+                : url.errorString());
+            return false;
+        }
+
+        const QString host = url.host().trimmed();
+        const int port = url.port();
+        if (host.isEmpty()) {
+            ParseDiag::Error("server", QCoreApplication::translate("Validation", "The server address is missing."));
+            return false;
+        }
+        if (port <= 0 || port > 65535) {
+            ParseDiag::Error("server_port", QCoreApplication::translate("Validation", "The server port is missing."));
+            return false;
+        }
+
+        const QUrlQuery query(url.query());
+        QString transport = query.queryItemValue(QStringLiteral("transport"), QUrl::FullyDecoded).trimmed().toLower();
+        if (transport.isEmpty()) transport = QStringLiteral("udp");
+        if (transport != QLatin1String("udp") && transport != QLatin1String("tcp") &&
+            transport != QLatin1String("faketcp") && transport != QLatin1String("faketcp-auto")) {
+            ParseDiag::Error("transport", QCoreApplication::translate("Validation", "Unsupported tsubasa transport \"%1\".").arg(transport));
+            return false;
+        }
+
+        const QString obfs = query.queryItemValue(QStringLiteral("obfs"), QUrl::FullyDecoded).trimmed().toLower();
+        if (!obfs.isEmpty() && obfs != QLatin1String("none") && obfs != QLatin1String("tls")) {
+            ParseDiag::Error("obfs", QCoreApplication::translate("Validation", "Unsupported tsubasa obfs \"%1\".").arg(obfs));
+            return false;
+        }
+        const bool obfsOn = !obfs.isEmpty() && obfs != QLatin1String("none");
+
+        QString look = query.queryItemValue(QStringLiteral("look"), QUrl::FullyDecoded).trimmed().toLower();
+        if (transport == QLatin1String("tcp")) {
+            transport = QStringLiteral("udp");
+            if (look == QLatin1String("tls")) look = QStringLiteral("quic");
+        }
+        if (!look.isEmpty()) {
+            if (look != QLatin1String("quic") && look != QLatin1String("tls")) {
+                ParseDiag::Error("look", QCoreApplication::translate("Validation", "Unsupported tsubasa look \"%1\".").arg(look));
+                return false;
+            }
+            const bool lookTransportOk = (look == QLatin1String("quic") && (transport == QLatin1String("udp") || transport == QLatin1String("faketcp-auto"))) ||
+                                         (look == QLatin1String("tls") && transport == QLatin1String("faketcp"));
+            if (!lookTransportOk) {
+                ParseDiag::Error("look", QCoreApplication::translate("Validation", "Incompatible tsubasa look \"%1\" and transport \"%2\".").arg(look, transport));
+                return false;
+            }
+            if (obfsOn) {
+                ParseDiag::Error("obfs", QCoreApplication::translate("Validation", "tsubasa look \"%1\" cannot be combined with obfs.").arg(look));
+                return false;
+            }
+        }
+
+        const QString fragment = url.fragment(QUrl::FullyDecoded).trimmed();
+        name = !fragment.isEmpty() ? fragment : ::DisplayAddress(host, port);
+        server = host;
+        server_port = port;
+        socksAddress = QStringLiteral("127.0.0.1");
+        socksPort = defaultExtraCoreSocksPort();
+        extraCorePreset = QStringLiteral("yamabiko");
+        extraCorePath.clear();
+        extraCoreArgs = QStringLiteral("-config %s");
+        yamabikoShareLink = trimmedLink;
+        extraCoreConf = QStringLiteral(
+            "# yamabiko proxy configuration for Throne\n"
+            "mode = \"proxy\"\n"
+            "socks-listen = \"%socks_addr%:%socks_port%\"\n"
+            "nodes = [\"%1\"]\n\n"
+            "[fec]\n"
+            "enabled = true\n")
+            .arg(escapeTomlString(trimmedLink));
+        return true;
+    }
+
+    void extracore::SyncYamabikoFromConfig() {
+        const QString link = extractTsubasaLinkFromToml(extraCoreConf);
+        if (!link.isEmpty()) {
+            yamabikoShareLink = link;
+            const QUrl url(link);
+            if (url.isValid() && !url.host().trimmed().isEmpty() && url.port() > 0 && url.port() <= 65535) {
+                server = url.host().trimmed();
+                server_port = url.port();
+                return;
+            }
+        } else {
+            yamabikoShareLink.clear();
+        }
+
+        // Fall back to `exits = ["name=host:port"]` or `exits = ["host:port"]` in manual TOML configs.
+        static const QRegularExpression exitsRe(QStringLiteral("(?m)^\\s*exits\\s*=\\s*\\[([^\\]]*)\\]"));
+        if (const auto match = exitsRe.match(extraCoreConf); match.hasMatch()) {
+            static const QRegularExpression itemRe(QStringLiteral("\"([^\"]+)\"|'([^']+)'"));
+            const auto itemMatch = itemRe.match(match.captured(1));
+            if (itemMatch.hasMatch()) {
+                QString entry = itemMatch.captured(1).isEmpty() ? itemMatch.captured(2) : itemMatch.captured(1);
+                if (const qsizetype eq = entry.indexOf('='); eq != -1) entry = entry.mid(eq + 1);
+                QString h;
+                int p = 0;
+                if (splitHostPort(entry, h, p)) {
+                    server = h;
+                    server_port = p;
+                }
+            }
+        }
+    }
+
+    QString extracore::DefaultYamabikoConfig() {
+        return QStringLiteral(
+            "# yamabiko proxy configuration for Throne\n"
+            "# Requires `streams = true` (-streams) on the tsubasa-tun server.\n"
+            "mode = \"proxy\"\n"
+            "socks-listen = \"%socks_addr%:%socks_port%\"\n\n"
+            "# Option 1: Paste a tsubasa:// share-link generated by `tsubasa-tun -link`\n"
+            "nodes = [\"tsubasa://PASSWORD@example.com:15300?obfs=tls#Yamabiko\"]\n\n"
+            "# Option 2: Or configure password and exits manually instead of `nodes`\n"
+            "# password = \"a-long-random-secret\"\n"
+            "# exits = [\"home=example.com:15300\"]\n"
+            "# [obfs]\n"
+            "# enabled = true\n\n"
+            "[fec]\n"
+            "enabled = true\n");
+    }
+
     QString extracore::ExportToLink() {
+        if (extraCorePreset == QLatin1String("yamabiko")) {
+            const QString fromConf = extractTsubasaLinkFromToml(extraCoreConf);
+            return !fromConf.isEmpty() ? fromConf : yamabikoShareLink;
+        }
         if (extraCorePreset != QLatin1String("goflyway")) return {};
         QUrl url;
         url.setScheme(QStringLiteral("goflyway"));

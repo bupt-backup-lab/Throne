@@ -467,6 +467,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     ui->extra_core_ssr_path->setText(snapshot_.extra_core_ssr_path);
     ui->extra_core_goflyway_path->setText(snapshot_.extra_core_goflyway_path);
     ui->extra_core_juicity_path->setText(snapshot_.extra_core_juicity_path);
+    ui->extra_core_yamabiko_path->setText(snapshot_.extra_core_yamabiko_path);
     const auto extraCoreSocksPortRange = basicSettingsRange(QStringLiteral("extra_core_socks_port"), {1, 65535});
     ui->extra_core_socks_port->setValidator(new QIntValidator(extraCoreSocksPortRange.min, extraCoreSocksPortRange.max, ui->extra_core_socks_port));
     ui->extra_core_socks_port->setText(Int2String(snapshot_.extra_core_socks_port));
@@ -481,6 +482,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     connect(ui->extra_core_ssr_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_ssr_path); });
     connect(ui->extra_core_goflyway_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_goflyway_path); });
     connect(ui->extra_core_juicity_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_juicity_path); });
+    connect(ui->extra_core_yamabiko_browse, &QPushButton::clicked, this, [this, pickExtraCoreExe] { pickExtraCoreExe(ui->extra_core_yamabiko_path); });
 
     ui->ntp_enable->setChecked(snapshot_.enable_ntp);
     ui->ntp_server->setEnabled(snapshot_.enable_ntp);
@@ -751,6 +753,7 @@ void DialogBasicSettings::accept() {
     proposed.extra_core_ssr_path = ui->extra_core_ssr_path->text().trimmed();
     proposed.extra_core_goflyway_path = ui->extra_core_goflyway_path->text().trimmed();
     proposed.extra_core_juicity_path = ui->extra_core_juicity_path->text().trimmed();
+    proposed.extra_core_yamabiko_path = ui->extra_core_yamabiko_path->text().trimmed();
     proposed.extra_core_socks_port = ui->extra_core_socks_port->text().trimmed().toInt();
 
     proposed.enable_ntp = ui->ntp_enable->isChecked();

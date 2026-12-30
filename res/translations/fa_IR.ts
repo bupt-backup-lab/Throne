@@ -1382,6 +1382,10 @@ Throne در پس‌زمینه دوباره تلاش می‌کند و راه‌ا
         <source>Extra Core (Goflyway)</source>
         <translation>هسته اضافی (Goflyway)</translation>
     </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>هسته اضافی (Yamabiko)</translation>
+    </message>
 </context>
 <context>
     <name>DialogAbout</name>
@@ -1952,8 +1956,8 @@ Included: %2</source>
         <translation>برخی از نمایه‌ها از یک فهرست IP یا ورودی OTP استفاده می‌کردند که در این دستگاه پیدا نشد. آن‌ها را دوباره در تنظیمات نمایه‌ها انتخاب کنید.</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Goflyway / Juicity)</source>
-        <translation>هسته اضافی (SSR / Goflyway / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity / Yamabiko)</source>
+        <translation>هسته اضافی (SSR / Goflyway / Juicity / Yamabiko)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1980,8 +1984,8 @@ Included: %2</source>
         <translation>پورت محلی SOCKS</translation>
     </message>
     <message>
-        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
-        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای ssr://، goflyway:// یا juicity://.</translation>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, juicity://, or tsubasa:// links.</source>
+        <translation>پورت پیش‌فرض SOCKS5 محلی هنگام وارد کردن پیوندهای ssr://، goflyway://، juicity:// یا tsubasa://.</translation>
     </message>
     <message>
         <source>Extra Core SOCKS</source>
@@ -1994,6 +1998,14 @@ Included: %2</source>
     <message>
         <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
         <translation>مسیر فایل اجرایی کلاینت خط فرمان goflyway برای پروفایل‌های Goflyway.</translation>
+    </message>
+    <message>
+        <source>Yamabiko Core Path</source>
+        <translation>مسیر هسته Yamabiko</translation>
+    </message>
+    <message>
+        <source>Executable path for yamabiko used when importing tsubasa:// links and Yamabiko profiles.</source>
+        <translation>مسیر فایل اجرایی yamabiko برای لینک‌های tsubasa:// و پروفایل‌های Yamabiko.</translation>
     </message>
 </context>
 <context>
@@ -2741,6 +2753,10 @@ Included: %2</source>
     <message>
         <source>Extra Core (Goflyway)</source>
         <translation>هسته اضافی (Goflyway)</translation>
+    </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>هسته اضافی (Yamabiko)</translation>
     </message>
 </context>
 <context>
@@ -8028,6 +8044,34 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
         <translation>حالت Goflyway پشتیبانی‌نشده «%1». از http یا cf استفاده کنید.</translation>
+    </message>
+    <message>
+        <source>Yamabiko core executable is not set. Set Yamabiko Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>فایل اجرایی Yamabiko تنظیم نشده است. مسیر هسته Yamabiko را در تنظیمات &gt; هسته یا در این پروفایل تعیین کنید.</translation>
+    </message>
+    <message>
+        <source>Invalid tsubasa:// link.</source>
+        <translation>لینک tsubasa:// نامعتبر است.</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa transport &quot;%1&quot;.</source>
+        <translation>پروتکل انتقال tsubasa پشتیبانی نمی‌شود: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa obfs &quot;%1&quot;.</source>
+        <translation>مبهم‌سازی tsubasa پشتیبانی نمی‌شود: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa look &quot;%1&quot;.</source>
+        <translation>ظاهر ترافیک tsubasa پشتیبانی نمی‌شود: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Incompatible tsubasa look &quot;%1&quot; and transport &quot;%2&quot;.</source>
+        <translation>حالت ظاهر &quot;%1&quot; با انتقال &quot;%2&quot; در tsubasa سازگار نیست.</translation>
+    </message>
+    <message>
+        <source>tsubasa look &quot;%1&quot; cannot be combined with obfs.</source>
+        <translation>حالت ظاهر &quot;%1&quot; در tsubasa نمی‌تواند همزمان با obfs استفاده شود.</translation>
     </message>
 </context>
 <context>

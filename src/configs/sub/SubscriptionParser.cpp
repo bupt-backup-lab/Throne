@@ -1490,7 +1490,8 @@ namespace Subscription {
             }
             if (scan::startsWithNoCase(line, "juicity://") ||
                 scan::startsWithNoCase(line, "goflyway://") ||
-                scan::startsWithNoCase(line, "ssr://")) {
+                scan::startsWithNoCase(line, "ssr://") ||
+                scan::startsWithNoCase(line, "tsubasa://")) {
                 const auto str = toQString(line);
                 auto ent = Configs::ProfilesRepo::NewProfile("extracore");
                 auto *extra = ent->ExtraCore();
@@ -1498,6 +1499,7 @@ namespace Subscription {
                 const bool parsed = extra != nullptr && scoped([&] {
                     if (scan::startsWithNoCase(line, "juicity://")) return extra->TryParseJuicityLink(str);
                     if (scan::startsWithNoCase(line, "goflyway://")) return extra->TryParseGoflywayLink(str);
+                    if (scan::startsWithNoCase(line, "tsubasa://")) return extra->TryParseTsubasaLink(str);
                     return extra->TryParseSsrLink(str);
                 }, issues);
                 accept(ent, parsed, std::move(issues), [&] { return linkSource(str, ent->outbound.get()); });

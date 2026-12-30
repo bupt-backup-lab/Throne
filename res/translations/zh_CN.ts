@@ -1666,8 +1666,8 @@ Included: %2</source>
         <translation>部分配置档使用的 IP 列表或 OTP 条目在此设备上找不到。请在配置档的设置中重新选择。</translation>
     </message>
     <message>
-        <source>Extra Core (SSR / Goflyway / Juicity)</source>
-        <translation>额外核心 (SSR / Goflyway / Juicity)</translation>
+        <source>Extra Core (SSR / Goflyway / Juicity / Yamabiko)</source>
+        <translation>额外核心 (SSR / Goflyway / Juicity / Yamabiko)</translation>
     </message>
     <message>
         <source>Juicity Core Path</source>
@@ -1694,8 +1694,8 @@ Included: %2</source>
         <translation>本地 SOCKS 端口</translation>
     </message>
     <message>
-        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, or juicity:// links.</source>
-        <translation>导入 ssr://、goflyway:// 或 juicity:// 链接时默认使用的本地 SOCKS5 端口。</translation>
+        <source>Default local SOCKS5 port used when importing ssr://, goflyway://, juicity://, or tsubasa:// links.</source>
+        <translation>导入 ssr://、goflyway://、juicity:// 或 tsubasa:// 链接时默认使用的本地 SOCKS5 端口。</translation>
     </message>
     <message>
         <source>Extra Core SOCKS</source>
@@ -1708,6 +1708,14 @@ Included: %2</source>
     <message>
         <source>Executable path for the goflyway CLI client used by Goflyway profiles.</source>
         <translation>Goflyway 配置档使用的命令行 goflyway 可执行文件路径。</translation>
+    </message>
+    <message>
+        <source>Yamabiko Core Path</source>
+        <translation>Yamabiko 核心路径</translation>
+    </message>
+    <message>
+        <source>Executable path for yamabiko used when importing tsubasa:// links and Yamabiko profiles.</source>
+        <translation>导入 tsubasa:// 链接和 Yamabiko 配置档时使用的 yamabiko 可执行文件路径。</translation>
     </message>
 </context>
 <context>
@@ -3089,6 +3097,10 @@ Included: %2</source>
     <message>
         <source>Extra Core (Goflyway)</source>
         <translation>额外核心 (Goflyway)</translation>
+    </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>额外核心 (Yamabiko)</translation>
     </message>
 </context>
 <context>
@@ -13385,6 +13397,10 @@ Throne 会在后台持续重试；重启 Throne 也会触发重试。</translati
         <source>Extra Core (Goflyway)</source>
         <translation>额外核心 (Goflyway)</translation>
     </message>
+    <message>
+        <source>Extra Core (Yamabiko)</source>
+        <translation>额外核心 (Yamabiko)</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -17952,6 +17968,34 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unsupported Goflyway mode "%1". Use http or cf.</source>
         <translation>不支持的 Goflyway 模式“%1”。请使用 http 或 cf。</translation>
+    </message>
+    <message>
+        <source>Yamabiko core executable is not set. Set Yamabiko Core Path in Settings &gt; Core, or set Core path in this profile.</source>
+        <translation>未设置 Yamabiko 核心可执行文件。请在 设置 &gt; 核心 中设置 Yamabiko 核心路径，或在当前配置档中设置核心路径。</translation>
+    </message>
+    <message>
+        <source>Invalid tsubasa:// link.</source>
+        <translation>无效的 tsubasa:// 链接。</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa transport &quot;%1&quot;.</source>
+        <translation>不支持的 tsubasa 传输协议“%1”。</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa obfs &quot;%1&quot;.</source>
+        <translation>不支持的 tsubasa 混淆方式“%1”。</translation>
+    </message>
+    <message>
+        <source>Unsupported tsubasa look &quot;%1&quot;.</source>
+        <translation>不支持的 tsubasa 伪装模式“%1”。</translation>
+    </message>
+    <message>
+        <source>Incompatible tsubasa look &quot;%1&quot; and transport &quot;%2&quot;.</source>
+        <translation>tsubasa 伪装模式“%1”与传输协议“%2”不兼容。</translation>
+    </message>
+    <message>
+        <source>tsubasa look &quot;%1&quot; cannot be combined with obfs.</source>
+        <translation>tsubasa 伪装模式“%1”不能与 obfs 同时启用。</translation>
     </message>
 </context>
 <context>

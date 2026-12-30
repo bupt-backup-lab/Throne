@@ -22,12 +22,13 @@ void EditExtraCore::onStart(std::shared_ptr<Configs::Profile> _ent) {
 
     auto outbound = ent->ExtraCore();
     isGoflyway_ = (outbound->extraCorePreset == QLatin1String("goflyway"));
+    const bool isYamabiko = (outbound->extraCorePreset == QLatin1String("yamabiko"));
     ui->goflyway_frame->setVisible(isGoflyway_);
     ui->label_4->setVisible(!isGoflyway_);
     ui->args->setVisible(!isGoflyway_);
     ui->label_5->setVisible(!isGoflyway_);
     ui->config->setVisible(!isGoflyway_);
-    ui->as_json->setVisible(!isGoflyway_);
+    ui->as_json->setVisible(!isGoflyway_ && !isYamabiko);
 
     ui->goflyway_port->setValidator(QRegExpValidator_Number);
     ui->goflyway_mode->clear();
@@ -98,6 +99,8 @@ bool EditExtraCore::onEnd() {
                 obj[QStringLiteral("bind-address")] = outbound->socksAddress;
                 outbound->extraCoreConf = QJsonObject2QString(obj, false);
             }
+        } else if (outbound->extraCorePreset == QLatin1String("yamabiko")) {
+            outbound->SyncYamabikoFromConfig();
         }
         outbound->extraCoreArgs = ui->args->text().trimmed();
     }
