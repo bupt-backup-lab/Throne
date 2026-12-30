@@ -6,11 +6,16 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/sagernet/sing/common/atomic"
 )
 
-const extraCorePrefix = "Extra Core"
+const (
+	extraCorePrefix = "Extra Core"
+	stopWaitTimeout = 5 * time.Second
+)
 
 type Process struct {
 	path        string
@@ -18,7 +23,9 @@ type Process struct {
 	noOut       bool
 	cleanupPath string
 	run         running
+	done        chan struct{}
 	stopped     atomic.Bool
+	cleanupOnce sync.Once
 }
 
 type running interface {
@@ -41,17 +48,20 @@ func (p *Process) Start() error {
 		p.cleanup()
 		return err
 	}
+	done := make(chan struct{})
 	p.run = run
+	p.done = done
 	p.stopped.Store(false)
 
-	go func() {
+	go func(run running, done chan struct{}) {
+		defer close(done)
+		defer p.cleanup()
 		fmt.Println(p.path, ":", "process started, waiting for it to end")
-		_ = p.run.Wait()
+		_ = run.Wait()
 		if !p.stopped.Load() {
 			fmt.Println("Extra process exited unexpectedly")
 		}
-		p.cleanup()
-	}()
+	}(run, done)
 	return nil
 }
 
@@ -59,6 +69,12 @@ func (p *Process) Stop() {
 	p.stopped.Store(true)
 	if p.run != nil {
 		_ = p.run.Kill()
+	}
+	if p.done != nil {
+		select {
+		case <-p.done:
+		case <-time.After(stopWaitTimeout):
+		}
 	}
 	p.cleanup()
 }
@@ -71,23 +87,13 @@ func newCmd(path string, args []string, noOut bool) *exec.Cmd {
 	return cmd
 }
 
-func startCmd(cmd *exec.Cmd) (running, error) {
-	if err := cmd.Start(); err != nil {
-		return nil, err
-	}
-	return &cmdRunner{cmd: cmd}, nil
-}
-
-type cmdRunner struct{ cmd *exec.Cmd }
-
-func (c *cmdRunner) Wait() error { return c.cmd.Wait() }
-func (c *cmdRunner) Kill() error { return c.cmd.Process.Kill() }
-
 // Safe to call repeatedly and from multiple goroutines; unlink does not traverse a final symlink.
 func (p *Process) cleanup() {
-	if p.cleanupPath != "" {
-		_ = os.RemoveAll(p.cleanupPath)
-	}
+	p.cleanupOnce.Do(func() {
+		if p.cleanupPath != "" {
+			_ = os.RemoveAll(p.cleanupPath)
+		}
+	})
 }
 
 // Returns (configPath, cleanupPath): what the extra process reads, and what Process must remove afterwards.

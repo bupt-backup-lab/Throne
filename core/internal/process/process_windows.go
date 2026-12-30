@@ -138,6 +138,8 @@ func startWithTokenW(path string, args []string, noOut bool, tok windows.Token) 
 	}
 	_ = windows.CloseHandle(pi.Thread)
 
+	job := assignKillOnCloseJob(pi.Process)
+
 	done := make(chan struct{}, 2)
 	pump := func(r *os.File) {
 		_, _ = io.Copy(&pipeLogger{prefix: extraCorePrefix, noOut: noOut}, r)
@@ -147,13 +149,14 @@ func startWithTokenW(path string, args []string, noOut bool, tok windows.Token) 
 	go pump(outR)
 	go pump(errR)
 
-	return &tokenRunner{hProcess: pi.Process, done: done}, nil
+	return &tokenRunner{hProcess: pi.Process, job: job, done: done}, nil
 }
 
 // done receives once per output pump; Wait must drain both before closing the handle.
 type tokenRunner struct {
 	mu       sync.Mutex
 	hProcess windows.Handle
+	job      windows.Handle
 	done     chan struct{}
 }
 
@@ -168,6 +171,10 @@ func (t *tokenRunner) Wait() error {
 	<-t.done
 	<-t.done
 	t.mu.Lock()
+	if t.job != 0 {
+		_ = windows.CloseHandle(t.job)
+		t.job = 0
+	}
 	if t.hProcess != 0 {
 		_ = windows.CloseHandle(t.hProcess)
 		t.hProcess = 0
@@ -176,14 +183,106 @@ func (t *tokenRunner) Wait() error {
 	return err
 }
 
-// No-op once Wait has reaped the process, so the handle Wait closed is never reused.
+// No-op once Wait has reaped the process, so the handles Wait closed are never reused.
 func (t *tokenRunner) Kill() error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.hProcess == 0 {
-		return nil
+	var errs []error
+	hadJob := t.job != 0
+	if t.job != 0 {
+		if err := windows.TerminateJobObject(t.job, 1); err != nil {
+			errs = append(errs, err)
+		}
 	}
-	return windows.TerminateProcess(t.hProcess, 1)
+	if t.hProcess != 0 {
+		if err := windows.TerminateProcess(t.hProcess, 1); err != nil && !hadJob {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+func startCmd(cmd *exec.Cmd) (running, error) {
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	var job windows.Handle
+	if cmd.Process != nil && cmd.Process.Pid > 0 {
+		if h, err := windows.OpenProcess(
+			windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE|windows.SYNCHRONIZE,
+			false,
+			uint32(cmd.Process.Pid),
+		); err == nil {
+			job = assignKillOnCloseJob(h)
+			_ = windows.CloseHandle(h)
+		}
+	}
+	return &cmdRunner{cmd: cmd, job: job}, nil
+}
+
+type cmdRunner struct {
+	mu  sync.Mutex
+	cmd *exec.Cmd
+	job windows.Handle
+}
+
+func (c *cmdRunner) Wait() error {
+	err := c.cmd.Wait()
+	c.mu.Lock()
+	if c.job != 0 {
+		_ = windows.CloseHandle(c.job)
+		c.job = 0
+	}
+	c.mu.Unlock()
+	return err
+}
+
+func (c *cmdRunner) Kill() error {
+	c.mu.Lock()
+	hadJob := c.job != 0
+	var errs []error
+	if c.job != 0 {
+		if err := windows.TerminateJobObject(c.job, 1); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	c.mu.Unlock()
+	if c.cmd.Process != nil {
+		if err := c.cmd.Process.Kill(); err != nil && !hadJob {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// Best-effort: ensures Windows kills the extra core (and any child processes) if ThroneCore exits or is terminated unexpectedly.
+func assignKillOnCloseJob(hProcess windows.Handle) windows.Handle {
+	if hProcess == 0 {
+		return 0
+	}
+	job, err := windows.CreateJobObject(nil, nil)
+	if err != nil {
+		return 0
+	}
+	info := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{
+		BasicLimitInformation: windows.JOBOBJECT_BASIC_LIMIT_INFORMATION{
+			LimitFlags: windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+		},
+	}
+	if _, err = windows.SetInformationJobObject(
+		job,
+		windows.JobObjectExtendedLimitInformation,
+		uintptr(unsafe.Pointer(&info)),
+		uint32(unsafe.Sizeof(info)),
+	); err != nil {
+		_ = windows.CloseHandle(job)
+		return 0
+	}
+	if err = windows.AssignProcessToJobObject(job, hProcess); err != nil {
+		_ = windows.CloseHandle(job)
+		return 0
+	}
+	return job
 }
 
 func makeInheritable(f *os.File) error {

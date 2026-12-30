@@ -37,7 +37,9 @@
     * **Settings → Core** 新增 **Yamabiko Core Path**（`extra_core_yamabiko_path`）全局路径设置；
     * Go 端 `CreateExtraConfig` 支持识别 TOML 配置并生成 `.toml` 临时配置文件。
   * **GitHub Release 触发自动打包上传**：`.github/workflows/custom-windows-build.yml` 新增 `release: [published]` 触发器，在 GitHub Releases 页面手动创建并发布 Release（Target 选择 `mainuse`）时，会自动构建 `Throne-<tag>-windows-amd64.zip` 并挂载到该 Release 下。
-* **涉及文件**：`core/internal/process/process.go`、`include/configs/outbounds/extracore.h`、`src/configs/outbounds/extracore.cpp`、`src/configs/sub/SubscriptionParser.cpp`、`include/database/SettingsValues.h`、`src/database/SettingsSchema.cpp`、`include/ui/setting/dialog_basic_settings.ui`、`src/ui/setting/dialog_basic_settings.cpp`、`src/ui/profile/dialog_edit_profile.cpp`、`src/ui/profile/edit_extra_core.cpp`、`res/translations/*.ts`、`.github/workflows/custom-windows-build.yml`
+* **优化与修复**：
+  * **修复 Windows 下 Extra Core 子进程残留导致端口占用问题**：在 `process_windows.go` 中为 Extra Core 子进程（含提权降权路径）绑定带 `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` 的 Job Object，并在 `Process.Stop()` 中等待子进程完全退出与清理完成（最长 5 秒），防止切换节点或 `ThroneCore` 异常退出后 `yamabiko.exe` 等残留占用本地 SOCKS 端口。
+* **涉及文件**：`core/internal/process/process.go`、`core/internal/process/process_unix.go`、`core/internal/process/process_windows.go`、`include/configs/outbounds/extracore.h`、`src/configs/outbounds/extracore.cpp`、`src/configs/sub/SubscriptionParser.cpp`、`include/database/SettingsValues.h`、`src/database/SettingsSchema.cpp`、`include/ui/setting/dialog_basic_settings.ui`、`src/ui/setting/dialog_basic_settings.cpp`、`src/ui/profile/dialog_edit_profile.cpp`、`src/ui/profile/edit_extra_core.cpp`、`res/translations/*.ts`、`.github/workflows/custom-windows-build.yml`
 
 ### `v1.5.0-custom.1`（整合版 · `mainuse`）
 * **上游基线**：同步 `dev` 至 `56cc656a`（上游 `1.5.0` 系列最新提交），完整保留以下上游新特性：

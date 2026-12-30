@@ -23,6 +23,18 @@ func startChild(path string, args []string, noOut bool) (running, error) {
 	return startCmd(cmd)
 }
 
+func startCmd(cmd *exec.Cmd) (running, error) {
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	return &cmdRunner{cmd: cmd}, nil
+}
+
+type cmdRunner struct{ cmd *exec.Cmd }
+
+func (c *cmdRunner) Wait() error { return c.cmd.Wait() }
+func (c *cmdRunner) Kill() error { return c.cmd.Process.Kill() }
+
 // Under setuid-root the real uid still identifies the launching user; SysProcAttr.Credential setuids in the child before exec, race-free.
 func applyPrivilegeDrop(cmd *exec.Cmd) error {
 	if os.Geteuid() != 0 {
