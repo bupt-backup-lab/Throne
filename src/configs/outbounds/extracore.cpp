@@ -68,6 +68,60 @@ namespace Configs {
             const auto match = re.match(toml);
             return match.hasMatch() ? match.captured(0).trimmed() : QString();
         }
+
+        // Parse a scalar string/bool/int-array value from the flat TOML subset yamabiko uses.
+        QString readTomlScalar(const QString &toml, const QString &section, const QString &key) {
+            QString currentSection;
+            const QStringList lines = toml.split('\n');
+            for (const QString &rawLine : lines) {
+                QString line = rawLine.trimmed();
+                if (line.isEmpty() || line.startsWith('#')) continue;
+                if (line.startsWith('[') && line.endsWith(']')) {
+                    currentSection = line.mid(1, line.size() - 2).trimmed();
+                    continue;
+                }
+                if (currentSection != section) continue;
+                const qsizetype eq = line.indexOf('=');
+                if (eq <= 0) continue;
+                if (line.left(eq).trimmed() != key) continue;
+                QString val = line.mid(eq + 1).trimmed();
+                if (val.startsWith('"')) {
+                    QString out;
+                    bool escaped = false;
+                    for (qsizetype i = 1; i < val.size(); ++i) {
+                        const QChar c = val.at(i);
+                        if (escaped) {
+                            out.append(c);
+                            escaped = false;
+                        } else if (c == '\\') {
+                            escaped = true;
+                        } else if (c == '"') {
+                            return out;
+                        } else {
+                            out.append(c);
+                        }
+                    }
+                    return out;
+                }
+                if (val.startsWith('\'')) {
+                    const qsizetype end = val.indexOf('\'', 1);
+                    return end > 1 ? val.mid(1, end - 1) : val.mid(1);
+                }
+                if (const qsizetype hash = val.indexOf('#'); hash != -1) val = val.left(hash).trimmed();
+                return val;
+            }
+            return {};
+        }
+
+        QStringList parseValidPorts(const QString &portsCsv) {
+            QStringList valid;
+            for (const QString &part : portsCsv.split(',', Qt::SkipEmptyParts)) {
+                bool ok = false;
+                const int p = part.trimmed().toInt(&ok);
+                if (ok && p > 0 && p <= 65535) valid << QString::number(p);
+            }
+            return valid;
+        }
     } // namespace
 
     bool extracore::ParseFromJson(const QJsonObject &object) {
@@ -423,6 +477,9 @@ namespace Configs {
             }
         }
 
+        const QString password = QUrl::fromPercentEncoding(url.userInfo().toUtf8());
+        const QString sni = query.queryItemValue(QStringLiteral("sni"), QUrl::FullyDecoded).trimmed();
+        const QStringList portsList = parseValidPorts(query.queryItemValue(QStringLiteral("ports"), QUrl::FullyDecoded));
         const QString fragment = url.fragment(QUrl::FullyDecoded).trimmed();
         name = !fragment.isEmpty() ? fragment : ::DisplayAddress(host, port);
         server = host;
@@ -433,20 +490,56 @@ namespace Configs {
         extraCorePath.clear();
         extraCoreArgs = QStringLiteral("-config %s");
         yamabikoShareLink = trimmedLink;
-        extraCoreConf = QStringLiteral(
-            "# yamabiko proxy configuration for Throne\n"
-            "mode = \"proxy\"\n"
-            "socks-listen = \"%socks_addr%:%socks_port%\"\n"
-            "nodes = [\"%1\"]\n\n"
-            "[fec]\n"
-            "enabled = true\n")
-            .arg(escapeTomlString(trimmedLink));
+
+        // yamabiko does not support `nodes = [...]` in socks-listen mode; emit `password` + `exits`.
+        QStringList lines;
+        lines << QStringLiteral("# yamabiko proxy configuration for Throne")
+              << QStringLiteral("mode = \"proxy\"")
+              << QStringLiteral("socks-listen = \"%socks_addr%:%socks_port%\"");
+        if (!password.isEmpty()) {
+            lines << QStringLiteral("password = \"%1\"").arg(escapeTomlString(password));
+        }
+        lines << QStringLiteral("exits = [\"exit=%1\"]").arg(escapeTomlString(::DisplayAddress(host, port)))
+              << QStringLiteral("transport = \"%1\"").arg(transport)
+              << QStringLiteral("paths = 4");
+        if (!portsList.isEmpty()) {
+            lines << QStringLiteral("server-ports = [%1]").arg(portsList.join(QStringLiteral(", ")));
+        }
+        if (!look.isEmpty()) {
+            lines << QStringLiteral("look = \"%1\"").arg(look);
+            if (!sni.isEmpty()) {
+                lines << QStringLiteral("look-name = \"%1\"").arg(escapeTomlString(sni));
+            }
+        }
+        lines << QString()
+              << QStringLiteral("[route]")
+              << QStringLiteral("domestic = \"none\"")
+              << QString()
+              << QStringLiteral("[fec]")
+              << QStringLiteral("enabled = true");
+        if (!look.isEmpty()) {
+            lines << QString()
+                  << QStringLiteral("[obfs]")
+                  << QStringLiteral("enabled = false");
+        } else if (obfsOn) {
+            lines << QString()
+                  << QStringLiteral("[obfs]")
+                  << QStringLiteral("enabled = true");
+            if (obfs == QLatin1String("tls")) {
+                lines << QStringLiteral("prefix = \"tls\"");
+            }
+        } else if (obfs == QLatin1String("none")) {
+            lines << QString()
+                  << QStringLiteral("[obfs]")
+                  << QStringLiteral("enabled = false");
+        }
+
+        extraCoreConf = lines.join('\n') + QLatin1Char('\n');
         return true;
     }
 
     void extracore::SyncYamabikoFromConfig() {
-        const QString link = extractTsubasaLinkFromToml(extraCoreConf);
-        if (!link.isEmpty()) {
+        if (const QString link = extractTsubasaLinkFromToml(extraCoreConf); !link.isEmpty()) {
             yamabikoShareLink = link;
             const QUrl url(link);
             if (url.isValid() && !url.host().trimmed().isEmpty() && url.port() > 0 && url.port() <= 65535) {
@@ -454,11 +547,10 @@ namespace Configs {
                 server_port = url.port();
                 return;
             }
-        } else {
-            yamabikoShareLink.clear();
         }
 
-        // Fall back to `exits = ["name=host:port"]` or `exits = ["host:port"]` in manual TOML configs.
+        QString parsedHost;
+        int parsedPort = 0;
         static const QRegularExpression exitsRe(QStringLiteral("(?m)^\\s*exits\\s*=\\s*\\[([^\\]]*)\\]"));
         if (const auto match = exitsRe.match(extraCoreConf); match.hasMatch()) {
             static const QRegularExpression itemRe(QStringLiteral("\"([^\"]+)\"|'([^']+)'"));
@@ -466,31 +558,76 @@ namespace Configs {
             if (itemMatch.hasMatch()) {
                 QString entry = itemMatch.captured(1).isEmpty() ? itemMatch.captured(2) : itemMatch.captured(1);
                 if (const qsizetype eq = entry.indexOf('='); eq != -1) entry = entry.mid(eq + 1);
-                QString h;
-                int p = 0;
-                if (splitHostPort(entry, h, p)) {
-                    server = h;
-                    server_port = p;
-                }
+                splitHostPort(entry, parsedHost, parsedPort);
             }
         }
+        if (parsedHost.isEmpty()) {
+            const QString rawServer = readTomlScalar(extraCoreConf, {}, QStringLiteral("server"));
+            splitHostPort(rawServer, parsedHost, parsedPort);
+        }
+        if (!parsedHost.isEmpty()) {
+            server = parsedHost;
+            server_port = parsedPort;
+        }
+
+        const QString pw = readTomlScalar(extraCoreConf, {}, QStringLiteral("password"));
+        if (parsedHost.isEmpty() || pw.isEmpty()) {
+            yamabikoShareLink.clear();
+            return;
+        }
+
+        QUrl built;
+        built.setScheme(QStringLiteral("tsubasa"));
+        built.setUserInfo(pw, QUrl::DecodedMode);
+        built.setHost(parsedHost);
+        built.setPort(parsedPort);
+
+        QUrlQuery query;
+        const QString transport = readTomlScalar(extraCoreConf, {}, QStringLiteral("transport")).toLower();
+        if (!transport.isEmpty() && transport != QLatin1String("udp")) {
+            query.addQueryItem(QStringLiteral("transport"), transport);
+        }
+        const QString look = readTomlScalar(extraCoreConf, {}, QStringLiteral("look")).toLower();
+        const QString lookName = readTomlScalar(extraCoreConf, {}, QStringLiteral("look-name"));
+        const QString obfsEnabled = readTomlScalar(extraCoreConf, QStringLiteral("obfs"), QStringLiteral("enabled")).toLower();
+        const QString obfsPrefix = readTomlScalar(extraCoreConf, QStringLiteral("obfs"), QStringLiteral("prefix")).toLower();
+        if (!look.isEmpty() && look != QLatin1String("none")) {
+            query.addQueryItem(QStringLiteral("look"), look);
+            query.addQueryItem(QStringLiteral("hello"), QStringLiteral("browser"));
+            if (!lookName.isEmpty()) query.addQueryItem(QStringLiteral("sni"), lookName);
+        } else if (obfsEnabled == QLatin1String("true")) {
+            query.addQueryItem(QStringLiteral("obfs"), obfsPrefix == QLatin1String("none") ? QStringLiteral("none") : QStringLiteral("tls"));
+        }
+
+        static const QRegularExpression portsRe(QStringLiteral("(?m)^\\s*server-ports\\s*=\\s*\\[([^\\]]*)\\]"));
+        if (const auto pm = portsRe.match(extraCoreConf); pm.hasMatch()) {
+            const QStringList ports = parseValidPorts(pm.captured(1));
+            if (!ports.isEmpty()) query.addQueryItem(QStringLiteral("ports"), ports.join(','));
+        }
+        if (!query.isEmpty()) built.setQuery(query);
+        if (!name.trimmed().isEmpty()) built.setFragment(name.trimmed());
+        yamabikoShareLink = built.toString(QUrl::FullyEncoded);
     }
 
     QString extracore::DefaultYamabikoConfig() {
         return QStringLiteral(
             "# yamabiko proxy configuration for Throne\n"
             "# Requires `streams = true` (-streams) on the tsubasa-tun server.\n"
+            "# NOTE: `nodes = [...]` is not supported in socks-listen mode; use `password` + `exits`.\n"
             "mode = \"proxy\"\n"
-            "socks-listen = \"%socks_addr%:%socks_port%\"\n\n"
-            "# Option 1: Paste a tsubasa:// share-link generated by `tsubasa-tun -link`\n"
-            "nodes = [\"tsubasa://PASSWORD@example.com:15300?obfs=tls#Yamabiko\"]\n\n"
-            "# Option 2: Or configure password and exits manually instead of `nodes`\n"
-            "# password = \"a-long-random-secret\"\n"
-            "# exits = [\"home=example.com:15300\"]\n"
-            "# [obfs]\n"
-            "# enabled = true\n\n"
+            "socks-listen = \"%socks_addr%:%socks_port%\"\n"
+            "password = \"a-long-random-secret\"\n"
+            "exits = [\"exit=example.com:15300\"]\n"
+            "transport = \"udp\"\n"
+            "paths = 4\n"
+            "# look = \"quic\"   # disable [obfs] below if using look = \"quic\"\n\n"
+            "[route]\n"
+            "domestic = \"none\"\n\n"
             "[fec]\n"
-            "enabled = true\n");
+            "enabled = true\n\n"
+            "[obfs]\n"
+            "enabled = true\n"
+            "prefix = \"tls\"\n");
     }
 
     QString extracore::ExportToLink() {

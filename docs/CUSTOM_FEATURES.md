@@ -32,7 +32,7 @@
 * **新增功能**：
   * **整合 Yamabiko / `tsubasa://`（方案 A）**：
     * 支持复制/订阅导入 `tsubasa://` 分享链接（兼容 `transport`、`obfs`、`look`、`sni`、`hello`、`via`、`ip`、`also`、`ports` 等全部参数），并支持右键分享再次导出 `tsubasa://` 链接；
-    * 自动生成面向 Throne 的 `yamabiko.toml`（`mode = "proxy"` + `socks-listen = "%socks_addr%:%socks_port%"` + `nodes = ["tsubasa://..."]` + `[fec]`），双击即可在节点编辑框直接修改 TOML 配置（如开启 `faketcp-auto`、`paths = 4` 或手写 `exits`/`password`）；
+    * 自动生成面向 Throne 的 `yamabiko.toml`（`mode = "proxy"` + `socks-listen = "%socks_addr%:%socks_port%"` + `password` + `exits` + `[route] domestic = "none"` + `[fec]`；因 `yamabiko` 在 `socks-listen` 模式下不支持 `nodes = [...]`），双击即可在节点编辑框直接修改 TOML 配置（如调整 `paths`、`transport`、`look` 或 `[obfs]`）；
     * **New profile** 新增 **`Extra Core (Yamabiko)`**，预置带注释的标准 `yamabiko.toml` 模板，无需分享链接也能直接编辑配置文件运行；
     * **Settings → Core** 新增 **Yamabiko Core Path**（`extra_core_yamabiko_path`）全局路径设置；
     * Go 端 `CreateExtraConfig` 支持识别 TOML 配置并生成 `.toml` 临时配置文件。
@@ -105,11 +105,10 @@
 ### 2. 右键一级菜单 `Delete` 下方新增测速与延迟测试
 
 * 保留原有的 **Test（测试）** 二级菜单及其中所有项目（URL test、Speed test、Service check、Exit IP、Resolve domain、Stop testing、Clear results）完全不变；
-* 在节点右键**一级菜单**的 **Delete（删除）** 下方直接放置：
+* 在节点右键**一级菜单**的最底部（`Add from clipboard` 与 `Select all` 下方）直接放置：
   * **URL test**（`Ctrl+Shift+S`）
   * **Speed test**（`Ctrl+Shift+P`）
-* 原版 `1.5.0` 在菜单底部新增的 `Add from clipboard` 与 `Select all` 同样保留在分隔线下方；
-* 选中单个或多个节点后，右键即可直接在一级菜单点选测延迟或测速，启用条件和快捷键与二级菜单保持一致。
+* 选中单个或多个节点后，右键即可直接在一级菜单最底部点选测延迟或测速，启用条件和快捷键与二级菜单保持一致。
 
 ---
 
@@ -160,8 +159,8 @@
     * Goflyway 双击则进入专用表单，且支持直接复制/生成 `goflyway://` 分享链接。
 * **Yamabiko（也可直接新建并编辑配置文件）**：
   * 点击顶部 **Program / Profiles → New profile**，**Type（类型）** 选择 **`Extra Core (Yamabiko)`**；
-  * 默认参数已填好 `-config %s` 及 `mode = "proxy"`、`socks-listen = "%socks_addr%:%socks_port%"` 模板；
-  * 可在 `nodes = ["tsubasa://..."]` 中替换链接，或注释掉 `nodes` 改用 `password` + `exits = ["home=server:15300"]`、追加 `paths = 4`、`transport = "faketcp-auto"`、`[fec]` 等完整 TOML 选项。
+  * 默认参数已填好 `-config %s` 及 `mode = "proxy"`、`socks-listen = "%socks_addr%:%socks_port%"`、`password` + `exits` + `[route] domestic = "none"` 模板（注意 `yamabiko` 在 `socks-listen` 模式下不支持 `nodes = [...]`）；
+  * 按需替换 `password`、`exits = ["exit=server:15300"]`，并可调整 `paths = 4`、`transport = "faketcp-auto"`、`look = "quic"` / `[obfs]`、`[fec]` 等完整 TOML 选项。
 * **Goflyway（也可通过新建节点表单手工创建）**：
   * 点击顶部 **Program / Profiles → New profile**，**Type（类型）** 选择 **`Extra Core (Goflyway)`**；
   * 依次填入：
